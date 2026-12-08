@@ -1,0 +1,97 @@
+import { useRef, useState, type ReactNode } from 'react';
+import { PageHeader } from '@/components/PageHeader';
+import { PageTransition } from '@/components/PageTransition';
+import { TapedCard } from '@/components/TapedCard';
+import { Toggle } from '@/components/Toggle';
+import { useToast } from '@/components/Toast';
+import { updateSettings, useSettings } from '@/hooks/useSettings';
+import { downloadBackup, importAll } from '@/lib/backup';
+import { clearSampleData } from '@/lib/seed';
+
+function Row({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-dashed border-paper-line py-3 last:border-0">
+      <div>
+        <p className="font-round font-medium">{title}</p>
+        {hint && <p className="text-sm text-ink-soft">{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function SettingsPage() {
+  const settings = useSettings();
+  const toast = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const onImport = async (f?: File) => {
+    if (!f) return;
+    if (!confirm('Importing replaces everything currently in your planner. Continue?')) return;
+    setBusy(true);
+    try {
+      await importAll(f);
+      toast('Backup restored ✨');
+    } catch (e) {
+      toast(`Couldn't import: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  return (
+    <PageTransition>
+      <PageHeader title="Settings" subtitle="make it yours ⚙️" />
+      <div className="grid gap-8 lg:grid-cols-2">
+        <TapedCard seed="set-look" title="Look & feel" index={0}>
+          <Row title="Animations" hint="Bounces, wiggles, confetti and floaty stickers. Your device's “reduce motion” setting is always respected.">
+            <Toggle label="Animations" checked={settings.animations} onChange={(v) => updateSettings({ animations: v })} />
+          </Row>
+        </TapedCard>
+
+        <TapedCard seed="set-google" title="Google Calendar" index={1}>
+          <Row title="Connect Google Calendar" hint="Two-way sync arrives in stage 7.">
+            <button className="btn-soft" disabled>Connect</button>
+          </Row>
+        </TapedCard>
+
+        <TapedCard seed="set-notif" title="Notifications" index={2}>
+          <Row title="Reminders, birthdays, cycle nudges" hint="Wired up with reminders (stage 2), people (stage 5) and cycle (stage 6).">
+            <Toggle label="Notifications" checked={false} onChange={() => {}} disabled />
+          </Row>
+        </TapedCard>
+
+        <TapedCard seed="set-cycle" title="Cycle tracker PIN" index={3}>
+          <Row title="4-digit PIN lock" hint="Set up with the cycle tracker in stage 6.">
+            <button className="btn-soft" disabled>Set PIN</button>
+          </Row>
+        </TapedCard>
+
+        <TapedCard seed="set-data" title="Your data" index={4} maxTilt={0.8} className="lg:col-span-2">
+          <p className="mb-2 text-sm text-ink-soft">Everything lives only on this device (IndexedDB). Back it up now and then 💾</p>
+          <Row title="Export backup" hint="One JSON file, photos included (as base64).">
+            <button className="btn-primary" onClick={() => downloadBackup().then(() => toast('Backup downloaded 💾'))}>Export</button>
+          </Row>
+          <Row title="Import backup" hint="Replaces everything with the backup's contents.">
+            <button className="btn-soft" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Importing…' : 'Import'}</button>
+            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+          </Row>
+          <Row title="Clear sample data" hint="Removes the example to-dos, habits, journal entry and so on. Your own stuff stays.">
+            <button
+              className="btn-ghost border-2 border-dashed border-blush-deep"
+              onClick={async () => {
+                if (!confirm('Remove all the sample data?')) return;
+                await clearSampleData();
+                toast('Sample data cleared 🧹');
+              }}
+            >
+              Clear
+            </button>
+          </Row>
+        </TapedCard>
+      </div>
+    </PageTransition>
+  );
+}

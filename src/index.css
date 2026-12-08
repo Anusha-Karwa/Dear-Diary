@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   Paper: warm cream with a subtle grain (SVG turbulence noise) and
+   a few faint fibres. Applied to <body> so every page sits on paper.
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.29 0 0 0 0 0.35 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    color-scheme: light;
+  }
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-paper text-ink font-ui antialiased;
+    min-height: 100dvh;
+  }
+  /* Fixed paper layer (background-attachment: fixed is ignored on iOS, so use a fixed pseudo-element) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #FFFDF7;
+    background-image:
+      var(--paper-grain),
+      radial-gradient(ellipse at 10% 0%, rgba(250, 218, 221, 0.35), transparent 50%),
+      radial-gradient(ellipse at 100% 30%, rgba(230, 230, 250, 0.35), transparent 45%),
+      radial-gradient(ellipse at 0% 100%, rgba(213, 245, 227, 0.3), transparent 45%);
+  }
+  h1, h2, h3 { @apply font-hand; }
+  ::selection { background: #FADADD; }
+  :focus-visible { outline: 2.5px dashed #B9B3EA; outline-offset: 3px; border-radius: 10px; }
+}
+
+@layer components {
+  /* A sheet of paper: used by TapedCard */
+  .paper-card {
+    @apply rounded-[18px] shadow-paper relative border border-paper-line/70;
+    background-color: #FFFEFB;
+    background-image: var(--paper-grain);
+  }
+  /* Ruled lines, like a notebook page */
+  .ruled {
+    background-image:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #EFE6D6 31px, #EFE6D6 32px);
+  }
+  /* Dotted bullet-journal grid */
+  .dot-grid {
+    background-image: radial-gradient(#E3D8C6 1.1px, transparent 1.2px);
+    background-size: 18px 18px;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 font-round font-medium
+           text-ink transition-[transform,box-shadow] active:scale-95 disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-blush shadow-note hover:shadow-lift border-2 border-ink/70; }
+  .btn-soft { @apply btn bg-lavender/70 hover:bg-lavender; }
+  .btn-ghost { @apply btn hover:bg-ink/5; }
+  .input {
+    @apply w-full rounded-2xl border-2 border-dashed border-ink/20 bg-white/70 px-3 py-2 font-ui
+           placeholder:text-ink-faint focus:border-lavender-deep focus:outline-none;
+  }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-round; }
+}
+
+@layer utilities {
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .scribble-underline {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5 C 20 1, 40 8, 60 4 S 100 2, 118 5' fill='none' stroke='%23F2A7B0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 100% 0.45em;
+    background-position: 0 100%;
+    padding-bottom: 0.1em;
+  }
+}
+
+/* Honour the OS-level setting even before React mounts */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+/* App-level "animations off" switch (set on <html> by the settings hook) */
+html.no-motion *, html.no-motion *::before, html.no-motion *::after {
+  animation-duration: 0.001ms !important; transition-duration: 0.001ms !important;
+}
