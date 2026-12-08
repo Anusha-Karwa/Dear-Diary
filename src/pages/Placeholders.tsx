@@ -4,20 +4,6 @@ import { PageTransition } from '@/components/PageTransition';
 
 /* Pages that get built in later stages. Each one gets its own file when it's built. */
 
-export const BucketPage = () => (
-  <PageTransition>
-    <PageHeader title="Bucket List" subtitle="dreams for 2027 🌈" />
-    <ComingSoon seed="bucket" stage={4} features={[
-      'Dream cards by category',
-      'DONE ✨ rubber stamp + photo proof',
-      'Pinterest-style moodboard per dream',
-      '🎙️ Talk to create an AI moodboard',
-      'One-tap countdowns',
-      'Link cards with previews',
-    ]} />
-  </PageTransition>
-);
-
 export const PeoplePage = () => (
   <PageTransition>
     <PageHeader title="People" subtitle="birthdays & anniversaries 🎂" />

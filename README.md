@@ -22,7 +22,9 @@ vercel dev                   # frontend + /api → http://localhost:3000
 `npm run dev` proxies `/api` to `localhost:3000`, so you can also run `vercel dev`
 in one terminal and `npm run dev` in another.
 
-Other scripts: `npm run build`, `npm run preview`, `npm run typecheck`.
+Other scripts: `npm run build`, `npm run preview`, `npm run typecheck` (checks the app and /api).
+
+**Live site:** https://dear-diary-hello.vercel.app (every push to `main` deploys automatically).
 
 ## Stack
 
@@ -33,6 +35,7 @@ Framer Motion · date-fns · chrono-node · Dexie.js (IndexedDB) · React Router
 
 ```
 api/                 serverless functions (secret keys live only here)
+                     moodboard.ts (Claude + Unsplash), link-preview.ts, health.ts
 src/components/      WashiTape, TapedCard, StickyNote, Polaroid, Doodles, BottomSheet, Layout, MicButton…
 src/pages/           one file per page
 src/lib/             db (Dexie schema), types, seed, backup, dates, random, confetti, nav
@@ -58,7 +61,7 @@ src/hooks/           useSettings, useMotionOK…
 - [x] Stage 1: design system, layout, navigation, data layer, sample data, backup
 - [x] Stage 2: Home calendar + home widgets
 - [x] Stage 3: Journal + sticker drawer
-- [ ] Stage 4: Bucket list + moodboards (manual, then AI)
+- [x] Stage 4: Bucket list + moodboards (manual, then AI)
 - [ ] Stage 5: People
 - [ ] Stage 6: Cycle tracker
 - [ ] Stage 7: Google Calendar sync

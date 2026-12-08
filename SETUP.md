@@ -8,7 +8,7 @@ You need three things. All are free to start.
 | Anthropic API key | `ANTHROPIC_API_KEY` (server only) | AI moodboards |
 | Unsplash access key | `UNSPLASH_ACCESS_KEY` (server only) | Moodboard photos |
 
-Optional: `ANTHROPIC_MODEL` to choose the Claude model (defaults to `claude-sonnet-5-5`).
+Optional: `ANTHROPIC_MODEL` to choose the Claude model (defaults to `claude-opus-5-5`). On models that support it, the moodboard function opts into Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety filter declines is retried on a fallback model instead of failing.
 
 > ⚠️ Never prefix the Anthropic or Unsplash keys with `VITE_`. Anything starting with `VITE_` is bundled into the website for anyone to read.
 
@@ -41,7 +41,14 @@ cp .env.example .env.local
 ```
 `vercel dev` reads `.env.local` for the `/api` functions; Vite reads the `VITE_` variables from it.
 
-## Deploy to Vercel
+## Adding the keys to your live site (Vercel)
+Your project **dear-diary-hello** is already connected to GitHub and deploys on every push to `main`.
+1. Open <https://vercel.com> → project **dear-diary-hello** → **Settings → Environment Variables**.
+2. Add `ANTHROPIC_API_KEY` and `UNSPLASH_ACCESS_KEY` (and `VITE_GOOGLE_CLIENT_ID` for stage 7) for **Production** and **Preview**.
+3. **Deployments** → the latest one → **⋯ → Redeploy**, so the new variables are picked up.
+4. Check <https://dear-diary-hello.vercel.app/api/health>: it should say `"anthropic": true, "unsplash": true`.
+
+## Deploy to Vercel (from scratch)
 1. Push this folder to a GitHub repo (keep it private if you like).
 2. Go to <https://vercel.com/new>, import the repo. Vercel detects Vite automatically.
 3. Before deploying, open **Environment Variables** and add:

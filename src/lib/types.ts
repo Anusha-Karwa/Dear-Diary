@@ -157,6 +157,11 @@ export interface MoodboardItem extends Base {
   text?: string;
   /** Unsplash credit */
   credit?: { name: string; link: string };
+  /** id at the source (e.g. Unsplash photo id), so regenerating skips photos you've seen */
+  externalId?: string;
+  /** natural size of remote photos, for the masonry layout */
+  width?: number;
+  height?: number;
   /** which AI section produced it, so it can be regenerated */
   aiSection?: 'images';
   order: number;

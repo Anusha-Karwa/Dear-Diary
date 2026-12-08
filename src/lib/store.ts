@@ -7,9 +7,10 @@ import { addDays } from 'date-fns';
 import { db, newId, stamp } from './db';
 import { fromKey, todayKey, toKey } from './dates';
 import { pastelFor } from './random';
-import { resizeImage } from './photos';
+import { addPhotos, resizeImage } from './photos';
+import type { BoardResult, BoardSection, LinkPreview } from './ai';
 import type {
-  BrainDumpNote, BucketItem, CalendarItem, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
+  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, MoodboardItem, MoodboardMeta, Pastel, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
 } from './types';
 
 type Change = { table: 'todos' | 'calendarItems'; op: 'put' | 'delete'; id: string };
@@ -200,4 +201,112 @@ export const customStickers = {
     return `c:${id}`;
   },
   remove: (id: string) => db.customStickers.delete(id),
+};
+
+/* --------------------------- Bucket list --------------------------- */
+
+export const bucket = {
+  async add(input: Pick<BucketItem, 'title' | 'category'> & Partial<Pick<BucketItem, 'emoji' | 'targetDate' | 'notes' | 'links'>>) {
+    const item: BucketItem = { id: newId(), ...stamp(), links: [], status: 'dreaming', proofPhotoIds: [], ...input };
+    await db.bucket.add(item);
+    return item;
+  },
+  update: (id: string, patch: Partial<BucketItem>) => db.bucket.update(id, { ...patch, updatedAt: Date.now() }),
+  markDone: (id: string) => bucket.update(id, { status: 'done', doneAt: Date.now() }),
+  markDreaming: (id: string) => bucket.update(id, { status: 'dreaming', doneAt: undefined }),
+  async addProof(id: string, files: File[]) {
+    const ids = await addPhotos(files, 'bucket-proof', id);
+    const cur = await db.bucket.get(id);
+    await bucket.update(id, { proofPhotoIds: [...(cur?.proofPhotoIds ?? []), ...ids] });
+    return ids.length;
+  },
+  async removeProof(id: string, photoId: string) {
+    const cur = await db.bucket.get(id);
+    await db.photos.delete(photoId);
+    await bucket.update(id, { proofPhotoIds: (cur?.proofPhotoIds ?? []).filter((p) => p !== photoId) });
+  },
+  /** Delete the dream, its moodboard, photos and linked countdowns */
+  async remove(id: string) {
+    await db.transaction('rw', [db.bucket, db.moodboardItems, db.moodboardMeta, db.photos, db.countdowns], async () => {
+      await db.photos.where('ownerId').equals(id).delete();
+      await db.moodboardItems.where('bucketId').equals(id).delete();
+      await db.moodboardMeta.delete(id);
+      await db.countdowns.where('bucketItemId').equals(id).delete();
+      await db.bucket.delete(id);
+    });
+  },
+};
+
+export const BUCKET_CATEGORIES: { id: BucketCategory; emoji: string; color: Pastel }[] = [
+  { id: 'Travel', emoji: '✈️', color: 'baby' },
+  { id: 'Food', emoji: '🍜', color: 'peach' },
+  { id: 'Adventure', emoji: '🏔️', color: 'mint' },
+  { id: 'Personal', emoji: '🌷', color: 'blush' },
+  { id: 'Career', emoji: '💼', color: 'lavender' },
+];
+
+/* ---------------------------- Moodboards ---------------------------- */
+const emptyMeta = (bucketId: string): MoodboardMeta => ({
+  bucketId, palette: [], shotIdeas: [], outfitIdeas: [], places: [], transcripts: [], updatedAt: Date.now(),
+});
+
+async function nextOrder(bucketId: string) {
+  const items = await db.moodboardItems.where('bucketId').equals(bucketId).toArray();
+  return items.reduce((m, i) => Math.max(m, i.order), 0) + 1;
+}
+
+export const moodboard = {
+  async addItem(bucketId: string, item: Omit<MoodboardItem, 'id' | 'createdAt' | 'updatedAt' | 'bucketId' | 'order'>) {
+    await db.moodboardItems.add({ id: newId(), ...stamp(), bucketId, order: await nextOrder(bucketId), ...item });
+  },
+  async addUploads(bucketId: string, files: File[]) {
+    const ids = await addPhotos(files, 'moodboard', bucketId);
+    for (const photoId of ids) await moodboard.addItem(bucketId, { type: 'image', photoId });
+    return ids.length;
+  },
+  addImageUrl: (bucketId: string, url: string) => moodboard.addItem(bucketId, { type: 'image', url }),
+  addLink: (bucketId: string, p: LinkPreview) =>
+    moodboard.addItem(bucketId, { type: 'link', url: p.url, title: p.title, description: p.description, favicon: p.favicon, previewImage: p.image }),
+  addNote: (bucketId: string, text: string) => moodboard.addItem(bucketId, { type: 'note', text }),
+  async removeItem(item: MoodboardItem) {
+    if (item.photoId) await db.photos.delete(item.photoId);
+    await db.moodboardItems.delete(item.id);
+  },
+  async patchMeta(bucketId: string, patch: Partial<MoodboardMeta>) {
+    const cur = (await db.moodboardMeta.get(bucketId)) ?? emptyMeta(bucketId);
+    await db.moodboardMeta.put({ ...cur, ...patch, updatedAt: Date.now() });
+  },
+  async removeIdea(bucketId: string, field: 'shotIdeas' | 'outfitIdeas' | 'places', index: number) {
+    const cur = await db.moodboardMeta.get(bucketId);
+    if (cur) await moodboard.patchMeta(bucketId, { [field]: cur[field].filter((_, i) => i !== index) });
+  },
+  /** Save what the AI came back with, for create / add-by-talking / regenerate-a-section */
+  async applyAI(bucketId: string, r: BoardResult, mode: 'create' | 'add' | 'regenerate', section?: BoardSection, transcript?: string) {
+    const cur = (await db.moodboardMeta.get(bucketId)) ?? emptyMeta(bucketId);
+    const merge = (a: string[], b: string[]) => [...a, ...b.filter((x) => !a.some((y) => y.toLowerCase() === x.toLowerCase()))];
+    let next: MoodboardMeta;
+    if (mode === 'create') {
+      next = { ...cur, title: r.title, palette: r.palette, shotIdeas: r.shotIdeas, outfitIdeas: r.outfitIdeas, places: r.places };
+    } else if (mode === 'add') {
+      next = { ...cur, title: cur.title || r.title, palette: r.palette.length ? r.palette : cur.palette,
+        shotIdeas: merge(cur.shotIdeas, r.shotIdeas), outfitIdeas: merge(cur.outfitIdeas, r.outfitIdeas), places: merge(cur.places, r.places) };
+    } else {
+      next = { ...cur };
+      if (section === 'palette') next.palette = r.palette;
+      if (section === 'shotIdeas' || section === 'outfitIdeas' || section === 'places') next[section] = r[section];
+    }
+    if (transcript) next.transcripts = [...cur.transcripts, transcript];
+    next.updatedAt = Date.now();
+    await db.moodboardMeta.put(next);
+
+    // photos: replaced on create / regenerate-images, appended on add
+    if (mode === 'create' || (mode === 'regenerate' && section === 'images')) {
+      await db.moodboardItems.where('bucketId').equals(bucketId).filter((i) => i.aiSection === 'images').delete();
+    }
+    for (const img of r.images) {
+      await moodboard.addItem(bucketId, {
+        type: 'image', url: img.url, title: img.alt, credit: img.credit, aiSection: 'images', width: img.width, height: img.height, externalId: img.id,
+      });
+    }
+  },
 };
