@@ -2,7 +2,7 @@
  * First-run sample data so the planner looks alive.
  * Everything here has `sample: true` and can be removed in Settings → "Clear sample data".
  */
-import { addDays, format, startOfMonth } from 'date-fns';
+import { addDays, format, startOfMonth, subMonths } from 'date-fns';
 import { db, newId, stamp } from './db';
 import { toKey } from './dates';
 import type { Habit } from './types';
@@ -31,6 +31,8 @@ async function seed() {
     { title: 'Book Goa flights ✈️', date: k(0), priority: 'high', category: 'Travel' },
     { title: 'Call the dentist', date: k(-1), priority: 'medium', category: 'Health' },
     { title: 'Buy washi tape refills', date: k(2), priority: 'low', category: 'Shopping' },
+    { title: 'Make my 2027 vision board ✨', date: '2027-01-02', priority: 'high', category: 'Personal' },
+    { title: 'Book a dentist check-up', date: '2027-01-20', priority: 'medium', category: 'Health' },
   ] as const;
   await db.todos.bulkAdd(todos.map((t, i) => ({ id: newId(), ...stamp(), ...s, ...t, done: false, order: i })));
 
@@ -41,6 +43,10 @@ async function seed() {
     { id: newId(), ...stamp(), ...s, kind: 'note', title: 'Try the new bakery 🥐', date: k(5), color: 'mint' },
     { id: newId(), ...stamp(), ...s, kind: 'event', title: "New Year's party 🎉", date: '2026-12-31', time: '21:00', color: 'lavender' },
     { id: newId(), ...stamp(), ...s, kind: 'event', title: 'Yoga class', date: '2027-01-04', time: '07:30', color: 'mint' },
+    { id: newId(), ...stamp(), ...s, kind: 'note', title: 'Start a new film roll 📷', date: '2027-01-01', color: 'butter' },
+    { id: newId(), ...stamp(), ...s, kind: 'event', title: 'Brunch with the girls 🥞', date: '2027-01-09', time: '11:00', color: 'peach' },
+    { id: newId(), ...stamp(), ...s, kind: 'reminder', title: 'Renew gym membership', date: '2027-01-15', time: '10:00', color: 'baby' },
+    { id: newId(), ...stamp(), ...s, kind: 'event', title: 'Pottery class 🏺', date: '2027-01-23', time: '16:00', color: 'lavender' },
   ]);
 
   // ---- Top 3 priorities ----
@@ -59,10 +65,10 @@ async function seed() {
   await db.habits.bulkAdd(habits);
   const first = startOfMonth(today);
   const logs = [];
-  for (let d = first; d < today; d = addDays(d, 1)) {
+  for (let d = first; toKey(d) < toKey(today); d = addDays(d, 1)) {
     for (const [i, h] of habits.entries()) {
-      // a pleasant-looking, slightly irregular pattern
-      if ((d.getDate() * (i + 3)) % 5 !== 0) logs.push({ id: `${h.id}:${toKey(d)}`, habitId: h.id, date: toKey(d), ...s });
+      // a pleasant-looking, slightly irregular pattern (today is left for you to tick)
+      if ((d.getDate() + i * 2) % 4 !== 0) logs.push({ id: `${h.id}:${toKey(d)}`, habitId: h.id, date: toKey(d), ...s });
     }
   }
   await db.habitLogs.bulkAdd(logs);
@@ -116,6 +122,15 @@ async function seed() {
     id: newId(), ...stamp(), ...s, date: k(-1), mood: 4, photoIds: [], stickers: [],
     html: '<p>Slow, cozy day. Made <b>chai</b> and finally started planning <i>2027</i> ✿</p><ul><li>finished my book</li><li>long walk at sunset</li></ul>',
   });
+
+  // a memory from a month ago, so "On This Day" has something to show
+  const monthAgo = subMonths(today, 1);
+  if (monthAgo.getDate() === today.getDate()) {
+    await db.journal.add({
+      id: newId(), ...stamp(), ...s, date: toKey(monthAgo), mood: 5, photoIds: [], stickers: [],
+      html: '<p>Rainy afternoon, fairy lights on, and a whole new notebook to fill 🌧️✨</p>',
+    });
+  }
 
   // ---- Gratitude ----
   await db.gratitude.put({

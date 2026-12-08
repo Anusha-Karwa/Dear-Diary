@@ -36,7 +36,8 @@ api/                 serverless functions (secret keys live only here)
 src/components/      WashiTape, TapedCard, StickyNote, Polaroid, Doodles, BottomSheet, Layout, MicButton…
 src/pages/           one file per page
 src/lib/             db (Dexie schema), types, seed, backup, dates, random, confetti, nav
-                     (calendar, voice, dateParser, ai, google arrive with their stages)
+                     calendar (grid + day items), store (all writes), notify (reminders), habits, moods
+                     (voice, dateParser, ai, google arrive with their stages)
 src/hooks/           useSettings, useMotionOK…
 ```
 
@@ -53,7 +54,7 @@ src/hooks/           useSettings, useMotionOK…
 
 ## Build progress
 - [x] Stage 1: design system, layout, navigation, data layer, sample data, backup
-- [ ] Stage 2: Home calendar + home widgets
+- [x] Stage 2: Home calendar + home widgets
 - [ ] Stage 3: Journal + sticker drawer
 - [ ] Stage 4: Bucket list + moodboards (manual, then AI)
 - [ ] Stage 5: People

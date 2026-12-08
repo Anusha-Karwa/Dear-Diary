@@ -7,6 +7,8 @@ import { useToast } from '@/components/Toast';
 import { updateSettings, useSettings } from '@/hooks/useSettings';
 import { downloadBackup, importAll } from '@/lib/backup';
 import { clearSampleData } from '@/lib/seed';
+import { notificationsSupported, requestPermission } from '@/lib/notify';
+import { Link } from 'react-router-dom';
 
 function Row({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -49,6 +51,9 @@ export function SettingsPage() {
           <Row title="Animations" hint="Bounces, wiggles, confetti and floaty stickers. Your device's “reduce motion” setting is always respected.">
             <Toggle label="Animations" checked={settings.animations} onChange={(v) => updateSettings({ animations: v })} />
           </Row>
+          <Row title="Design kit" hint="Peek at all the tapes, notes and doodles.">
+            <Link to="/design-kit" className="btn-soft">Open ✿</Link>
+          </Row>
         </TapedCard>
 
         <TapedCard seed="set-google" title="Google Calendar" index={1}>
@@ -58,8 +63,30 @@ export function SettingsPage() {
         </TapedCard>
 
         <TapedCard seed="set-notif" title="Notifications" index={2}>
-          <Row title="Reminders, birthdays, cycle nudges" hint="Wired up with reminders (stage 2), people (stage 5) and cycle (stage 6).">
-            <Toggle label="Notifications" checked={false} onChange={() => {}} disabled />
+          <Row
+            title="Allow notifications"
+            hint={notificationsSupported()
+              ? 'Pings while the planner is open in a tab (or installed to your home screen).'
+              : 'This browser doesn’t support notifications 😢'}
+          >
+            <Toggle
+              label="Allow notifications"
+              checked={settings.notifications.enabled}
+              disabled={!notificationsSupported()}
+              onChange={async (v) => {
+                if (!v) return updateSettings({ notifications: { enabled: false } });
+                const p = await requestPermission();
+                await updateSettings({ notifications: { enabled: p === 'granted' } });
+                toast(p === 'granted' ? 'Notifications on 🔔' : 'Notifications are blocked. Allow them in your browser’s site settings.');
+              }}
+            />
+          </Row>
+          <Row title="⏰ Reminders" hint="At the reminder's time (9:00 if it has none).">
+            <Toggle label="Reminder notifications" checked={settings.notifications.reminders} disabled={!settings.notifications.enabled}
+              onChange={(v) => updateSettings({ notifications: { reminders: v } })} />
+          </Row>
+          <Row title="🎂 Birthdays & 🌸 cycle nudges" hint="Coming with People (stage 5) and Cycle (stage 6).">
+            <Toggle label="Birthday notifications" checked={false} onChange={() => {}} disabled />
           </Row>
         </TapedCard>
 

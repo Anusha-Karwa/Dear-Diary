@@ -6,6 +6,10 @@ import { ToastProvider } from './components/Toast';
 import { useMotionOK } from './hooks/useMotion';
 import { useSettings } from './hooks/useSettings';
 import { setConfettiEnabled } from './lib/confetti';
+import { startReminderLoop } from './lib/notify';
+import { DesignKit } from './pages/DesignKit';
+import { PageHeader } from './components/PageHeader';
+import { PageTransition } from './components/PageTransition';
 import { Home } from './pages/Home';
 import { BucketPage, CyclePage, JournalPage, PeoplePage } from './pages/Placeholders';
 import { SettingsPage } from './pages/SettingsPage';
@@ -21,6 +25,7 @@ function AnimatedRoutes() {
         <Route path="/people" element={<PeoplePage />} />
         <Route path="/cycle" element={<CyclePage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/design-kit" element={<PageTransition><PageHeader title="Design kit" subtitle="all the little pieces ✿" /><DesignKit /></PageTransition>} />
         <Route path="*" element={<Home />} />
       </Routes>
     </AnimatePresence>
@@ -36,6 +41,9 @@ export default function App() {
     setConfettiEnabled(motionOK);
     document.documentElement.classList.toggle('no-motion', !animations);
   }, [motionOK, animations]);
+
+  // fire reminder notifications while the app is open
+  useEffect(() => startReminderLoop(), []);
 
   return (
     // reducedMotion "always" turns off transform/layout animations app-wide; "user" follows the OS

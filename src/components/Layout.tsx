@@ -19,7 +19,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="min-h-dvh overflow-x-clip md:flex">
       {/* ---------- Desktop sidebar ---------- */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r-2 border-dashed border-paper-line px-4 py-6 md:flex">
         <div className="relative mb-8 px-2">
@@ -54,7 +54,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ---------- Page content ---------- */}
-      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 pb-36 pt-6 sm:px-6 md:px-10 md:pb-32 md:pt-10">
+      <main className="relative mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-36 pt-6 sm:px-6 md:px-10 md:pb-32 md:pt-10">
         {children}
       </main>
 

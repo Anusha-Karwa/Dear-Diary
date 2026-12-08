@@ -1,16 +1,19 @@
 import { format } from 'date-fns';
+import { CalendarCard } from '@/components/calendar/CalendarCard';
 import { DoodleScatter } from '@/components/Doodles';
+import { BrainDump } from '@/components/home/BrainDump';
+import { Countdowns } from '@/components/home/Countdowns';
+import { HabitTracker } from '@/components/home/HabitTracker';
+import { OnThisDay } from '@/components/home/OnThisDay';
+import { TodayTodos } from '@/components/home/TodayTodos';
+import { TopPriorities } from '@/components/home/TopPriorities';
 import { PageHeader } from '@/components/PageHeader';
 import { PageTransition } from '@/components/PageTransition';
-import { StickyNote } from '@/components/StickyNote';
-import { TapedCard } from '@/components/TapedCard';
 import { greeting } from '@/lib/dates';
-import { DesignKit } from './DesignKit';
 
 /**
- * HOME = the calendar.
- * Stage 1 shows the design kit here for review; stage 2 replaces it with
- * the month/week calendar + home widgets.
+ * HOME = the calendar, with the home widgets below it
+ * (and Top 3 + countdowns beside it on wide screens).
  */
 export function Home() {
   const now = new Date();
@@ -18,21 +21,22 @@ export function Home() {
     <PageTransition>
       <div className="relative">
         <DoodleScatter seed="home" count={7} />
-        <PageHeader title={greeting(now)} subtitle={format(now, "EEEE, d MMMM yyyy")} />
+        <PageHeader title={greeting(now)} subtitle={format(now, 'EEEE, d MMMM yyyy')} />
 
-        <TapedCard seed="home-cal-teaser" tape="corners" maxTilt={1} className="dot-grid mb-10" wiggle={false}>
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <div className="text-5xl">📅</div>
-            <div className="flex-1">
-              <p className="font-hand text-3xl leading-none">Your 2027 calendar lands here in stage 2</p>
-              <p className="mt-1 text-ink-soft">Journal-spread month & week views, washi-taped sticky notes on each day, and all the home widgets below it.</p>
-            </div>
-            <StickyNote seed="stage1" size="sm" color="mint">stage 1 ✓<br />design kit</StickyNote>
+        <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px] [&>*]:min-w-0">
+          <CalendarCard />
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-1 [&>*]:min-w-0">
+            <TopPriorities index={1} />
+            <Countdowns index={2} />
           </div>
-        </TapedCard>
+        </div>
 
-        <h2 className="mb-6 text-4xl"><span className="scribble-underline">The design kit</span> ✿</h2>
-        <DesignKit />
+        <div className="mt-10 grid grid-cols-1 items-start gap-8 md:grid-cols-2 [&>*]:min-w-0">
+          <TodayTodos index={3} />
+          <BrainDump index={4} />
+          <div className="md:col-span-2"><HabitTracker index={5} /></div>
+          <div className="md:col-span-2"><OnThisDay index={6} /></div>
+        </div>
       </div>
     </PageTransition>
   );

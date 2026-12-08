@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { WashiTape } from './WashiTape';
 
 interface BottomSheetProps {
@@ -23,7 +24,8 @@ export function BottomSheet({ open, onClose, title, children, maxHeight = '85dvh
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  return (
+  // Portal to <body>: a transformed ancestor (page transitions, tilted cards) would otherwise break position: fixed
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
@@ -51,6 +53,7 @@ export function BottomSheet({ open, onClose, title, children, maxHeight = '85dvh
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
