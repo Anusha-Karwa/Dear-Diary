@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={toast}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-3 px-4 md:bottom-8"
+        className="pointer-events-none fixed inset-x-0 bottom-44 z-[60] flex flex-col items-center gap-3 px-4 md:bottom-8"
         aria-live="polite"
       >
         <AnimatePresence>
