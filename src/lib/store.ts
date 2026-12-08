@@ -7,7 +7,10 @@ import { addDays } from 'date-fns';
 import { db, newId, stamp } from './db';
 import { fromKey, todayKey, toKey } from './dates';
 import { pastelFor } from './random';
-import type { BrainDumpNote, BucketItem, CalendarItem, Countdown, DateKey, Habit, Priority, Todo } from './types';
+import { resizeImage } from './photos';
+import type {
+  BrainDumpNote, BucketItem, CalendarItem, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
+} from './types';
 
 type Change = { table: 'todos' | 'calendarItems'; op: 'put' | 'delete'; id: string };
 type Listener = (c: Change) => void;
@@ -153,3 +156,48 @@ export const countdowns = {
 export function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
+
+/* ------------------------------ Journal ------------------------------ */
+
+export const journal = {
+  async create(date: DateKey = todayKey()) {
+    const e: JournalEntry = { id: newId(), ...stamp(), date, html: '', photoIds: [], stickers: [] };
+    await db.journal.add(e);
+    return e;
+  },
+  update: (id: string, patch: Partial<JournalEntry>) => db.journal.update(id, { ...patch, updatedAt: Date.now() }),
+  /** Delete an entry and its photos */
+  async remove(id: string) {
+    await db.transaction('rw', db.journal, db.photos, async () => {
+      await db.photos.where('ownerId').equals(id).delete();
+      await db.journal.delete(id);
+    });
+  },
+};
+
+/* ----------------------------- Gratitude ----------------------------- */
+export const gratitude = {
+  async setLine(date: DateKey, index: number, text: string) {
+    const cur = await db.gratitude.get(date);
+    const lines = [...(cur?.lines ?? ['', '', ''])] as GratitudeDay['lines'];
+    lines[index] = text;
+    await db.gratitude.put({ date, lines, stickers: cur?.stickers ?? [], updatedAt: Date.now(), sample: cur?.sample });
+  },
+  async setStickers(date: DateKey, stickers: PlacedSticker[]) {
+    const cur = await db.gratitude.get(date);
+    await db.gratitude.put({ date, lines: cur?.lines ?? ['', '', ''], stickers, updatedAt: Date.now(), sample: cur?.sample });
+  },
+};
+
+/** Stickers placed on a calendar day (day panel) */
+export const setDayStickers = (date: DateKey, stickers: PlacedSticker[]) => db.dayDecor.put({ date, stickers });
+
+/* --------------------------- Custom stickers --------------------------- */
+export const customStickers = {
+  async add(file: File) {
+    const id = newId();
+    await db.customStickers.add({ id, ...stamp(), name: file.name, blob: await resizeImage(file, 512, true) });
+    return `c:${id}`;
+  },
+  remove: (id: string) => db.customStickers.delete(id),
+};

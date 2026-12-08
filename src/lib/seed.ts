@@ -119,7 +119,11 @@ async function seed() {
 
   // ---- Journal ----
   await db.journal.add({
-    id: newId(), ...stamp(), ...s, date: k(-1), mood: 4, photoIds: [], stickers: [],
+    id: newId(), ...stamp(), ...s, date: k(-1), mood: 4, photoIds: [],
+    stickers: [
+      { id: newId(), stickerId: 'b:coffee', x: 86, y: 12, scale: 1, rotation: 10 },
+      { id: newId(), stickerId: 'b:cozy', x: 78, y: 62, scale: 1.1, rotation: -8 },
+    ],
     html: '<p>Slow, cozy day. Made <b>chai</b> and finally started planning <i>2027</i> ✿</p><ul><li>finished my book</li><li>long walk at sunset</li></ul>',
   });
 
@@ -134,9 +138,16 @@ async function seed() {
 
   // ---- Gratitude ----
   await db.gratitude.put({
-    date: k(-1), ...s, updatedAt: Date.now(), stickers: [],
+    date: k(-1), ...s, updatedAt: Date.now(),
+    stickers: [{ id: newId(), stickerId: 'b:sun', x: 88, y: 18, scale: 0.9, rotation: 8 }],
     lines: ['warm chai on a cold morning', 'a long call with my sister', 'the sunset on my walk'],
   });
+
+  await db.gratitude.put({
+    date: k(-3), ...s, updatedAt: Date.now(), stickers: [],
+    lines: ['fresh flowers from the market', 'finishing a hard week', 'mom’s rajma chawal'],
+  });
+  await db.dayDecor.put({ date: '2027-01-01', sample: true, stickers: [{ id: newId(), stickerId: 'b:sparkles', x: 50, y: 50, scale: 1, rotation: 0 }] });
 
   // ---- People ----
   const next = (m: number) => format(addDays(today, m), 'M-d').split('-').map(Number);

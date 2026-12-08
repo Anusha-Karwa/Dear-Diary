@@ -112,6 +112,7 @@ export interface GratitudeDay {
 export interface DayDecor {
   date: DateKey;
   stickers: PlacedSticker[];
+  sample?: boolean;
 }
 
 export interface Photo extends Base {

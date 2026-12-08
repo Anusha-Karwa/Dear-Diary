@@ -46,6 +46,8 @@ src/hooks/           useSettings, useMotionOK…
 - **New table**: add it to `PlannerDB` in `src/lib/db.ts` with a new `this.version(n)` block.
 - **New colour**: add it to `tailwind.config.ts` and to `PASTELS` / the maps in `src/lib/random.ts`.
 - Use `<TapedCard seed={id}>` for anything that should look taped on. The seed keeps its tape and tilt stable.
+- **New sticker**: add an entry to `BUILTIN_STICKERS` in `src/lib/stickers.tsx` (SVG, viewBox 0 0 100 100).
+- **Stickers on a new page**: `useStickerPage(stickers, save)` + `<StickerCanvas>` over the page + `<StickerDrawer>`.
 
 ## Privacy
 - All data stays in your browser's IndexedDB. Export a JSON backup from Settings regularly.
@@ -55,7 +57,7 @@ src/hooks/           useSettings, useMotionOK…
 ## Build progress
 - [x] Stage 1: design system, layout, navigation, data layer, sample data, backup
 - [x] Stage 2: Home calendar + home widgets
-- [ ] Stage 3: Journal + sticker drawer
+- [x] Stage 3: Journal + sticker drawer
 - [ ] Stage 4: Bucket list + moodboards (manual, then AI)
 - [ ] Stage 5: People
 - [ ] Stage 6: Cycle tracker

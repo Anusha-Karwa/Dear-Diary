@@ -85,3 +85,13 @@
 html.no-motion *, html.no-motion *::before, html.no-motion *::after {
   animation-duration: 0.001ms !important; transition-duration: 0.001ms !important;
 }
+
+/* Journal text: ruled lines that line up with the 2rem line height, plus list styles */
+.journal-text {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), #EFE6D6 calc(2rem - 1px), #EFE6D6 2rem);
+  background-attachment: local;
+}
+.journal-text ul, .journal-preview ul { list-style: none; padding-left: 1.4rem; }
+.journal-text ul li::before, .journal-preview ul li::before { content: '✿'; color: #F2A7B0; margin-left: -1.3rem; margin-right: 0.45rem; font-size: 0.8em; }
+.journal-text ol, .journal-preview ol { list-style: decimal; padding-left: 1.4rem; }
+.journal-text b, .journal-text strong { font-weight: 700; color: #3F323F; }

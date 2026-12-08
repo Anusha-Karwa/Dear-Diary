@@ -4,20 +4,6 @@ import { PageTransition } from '@/components/PageTransition';
 
 /* Pages that get built in later stages. Each one gets its own file when it's built. */
 
-export const JournalPage = () => (
-  <PageTransition>
-    <PageHeader title="Journal" subtitle="daily pages & gratitude ✎" />
-    <ComingSoon seed="journal" stage={3} features={[
-      'Daily journal with a handwritten date header',
-      'Rich text, mood faces & autosave',
-      'Polaroid photos with captions',
-      'Gratitude jar you can shake 🫙',
-      'Sticker drawer: drag, resize, rotate',
-      'Search & filter by mood',
-    ]} />
-  </PageTransition>
-);
-
 export const BucketPage = () => (
   <PageTransition>
     <PageHeader title="Bucket List" subtitle="dreams for 2027 🌈" />

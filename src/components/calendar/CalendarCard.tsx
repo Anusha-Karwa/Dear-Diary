@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { addMonths, addWeeks, endOfWeek, format, startOfWeek } from 'date-fns';
 import { useCallback, useMemo, useState } from 'react';
 import { useDayMap } from '@/hooks/useDayMap';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '@/lib/db';
 import { monthGridDays, defaultMonth, WEEK_OPTS } from '@/lib/calendar';
 import { fromKey, toKey } from '@/lib/dates';
 import { todos } from '@/lib/store';
@@ -39,6 +41,11 @@ export function CalendarCard() {
     return [toKey(startOfWeek(cursor, WEEK_OPTS)), toKey(endOfWeek(cursor, WEEK_OPTS))];
   }, [cursor, view]);
   const dayMap = useDayMap(start, end);
+  // first sticker of each decorated day, shown in the corner of its cell
+  const decor = useLiveQuery(async () => {
+    const rows = await db.dayDecor.where('date').between(start, end, true, true).toArray();
+    return new Map(rows.filter((r) => r.stickers.length).map((r) => [r.date, r.stickers[0].stickerId]));
+  }, [start, end]);
 
   const go = (step: number) => {
     setDir(step);
@@ -119,8 +126,8 @@ export function CalendarCard() {
             style={{ transformOrigin: dir > 0 ? 'left center' : 'right center' }}
           >
             {view === 'month'
-              ? <MonthView month={cursor} dayMap={dayMap} onOpenDay={setOpenDay} onMoveTodo={moveTodo} />
-              : <WeekView anchor={cursor} dayMap={dayMap} onOpenDay={setOpenDay} onMoveTodo={moveTodo} />}
+              ? <MonthView month={cursor} dayMap={dayMap} decor={decor} onOpenDay={setOpenDay} onMoveTodo={moveTodo} />
+              : <WeekView anchor={cursor} dayMap={dayMap} decor={decor} onOpenDay={setOpenDay} onMoveTodo={moveTodo} />}
           </motion.div>
         </AnimatePresence>
       </div>

@@ -4,6 +4,7 @@ import { monthGridDays } from '@/lib/calendar';
 import { todayKey, toKey } from '@/lib/dates';
 import type { DateKey } from '@/lib/types';
 import { ScribbleCircle } from '../Doodles';
+import { StickerImage } from '../stickers/StickerImage';
 import { CalendarChip, CycleDot, dragState } from './CalendarChip';
 import { HandGrid } from './HandGrid';
 
@@ -12,12 +13,14 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 interface Props {
   month: Date;
   dayMap: Map<DateKey, DayItem[]>;
+  /** date → sticker id to show in the corner */
+  decor?: Map<DateKey, string>;
   onOpenDay: (d: DateKey) => void;
   onMoveTodo: (id: string, date: DateKey) => void;
 }
 
 /** A journal-spread month: hand-drawn grid, handwritten numbers, taped notes. */
-export function MonthView({ month, dayMap, onOpenDay, onMoveTodo }: Props) {
+export function MonthView({ month, dayMap, decor, onOpenDay, onMoveTodo }: Props) {
   const days = monthGridDays(month);
   const rows = days.length / 7;
   const today = todayKey();
@@ -59,6 +62,7 @@ export function MonthView({ month, dayMap, onOpenDay, onMoveTodo }: Props) {
                   {isToday && <ScribbleCircle className="-inset-1.5 h-10 w-10" />}
                 </span>
                 {dots.length > 0 && <CycleDot kind={dots[0].kind as 'period' | 'fertile'} />}
+                {decor?.get(key) && <StickerImage id={decor.get(key)!} size={26} className="pointer-events-none ml-auto -mr-0.5 -mt-1 rotate-12" />}
               </div>
               {/* phones show 2 notes, bigger screens 3 */}
               {notes.slice(0, 3).map((it, i) => (

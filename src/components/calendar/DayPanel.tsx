@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { addDays } from 'date-fns';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDayMap } from '@/hooks/useDayMap';
 import { updateSettings, useSettings } from '@/hooks/useSettings';
@@ -11,7 +11,11 @@ import { db } from '@/lib/db';
 import { fromKey, prettyLong, toKey } from '@/lib/dates';
 import { requestPermission } from '@/lib/notify';
 import { pastelFor, PASTEL_BG } from '@/lib/random';
-import { calendar, todos } from '@/lib/store';
+import { calendar, setDayStickers, todos } from '@/lib/store';
+import { useStickerPage } from '@/hooks/useStickerPage';
+import type { PlacedSticker } from '@/lib/types';
+import { StickerCanvas } from '../stickers/StickerCanvas';
+import { StickerDrawer } from '../stickers/StickerDrawer';
 import type { CalendarKind, DateKey, Priority } from '@/lib/types';
 import { BottomSheet } from '../BottomSheet';
 import { EmptyState } from '../EmptyState';
@@ -87,7 +91,7 @@ export function DayPanel({ date, onClose, onChangeDate }: { date: DateKey | null
               </AnimatePresence>
             </ul>
           )}
-          <p className="mt-4 text-center font-gaegu text-sm text-ink-soft">stickers for your days arrive with the sticker drawer (stage 3) ✿</p>
+          <DayStickers date={date} />
         </>
       )}
     </BottomSheet>
@@ -209,5 +213,26 @@ function ItemForm({ date, kind, editId, onDone }: { date: DateKey; kind: AddKind
         <button className="btn-primary" disabled={!title.trim()}>{editId ? 'Save' : 'Add'} ✿</button>
       </div>
     </form>
+  );
+}
+
+/** A little decorated strip for the day; stickers placed here also peek out of the calendar cell */
+function DayStickers({ date }: { date: DateKey }) {
+  const decor = useLiveQuery(() => db.dayDecor.get(date), [date]);
+  const stickers = decor?.stickers ?? [];
+  const save = useCallback((s: PlacedSticker[]) => setDayStickers(date, s), [date]);
+  const st = useStickerPage(stickers, save);
+  return (
+    <div className="mt-5">
+      <div className="mb-1 flex items-center justify-between">
+        <p className="font-hand text-2xl leading-none">decorate this day</p>
+        <button className="btn-soft !py-1 text-sm" onClick={() => st.setDrawerOpen(!st.drawerOpen)}>✿ stickers</button>
+      </div>
+      <div className="dot-grid relative h-32 rounded-2xl border-2 border-dashed border-paper-line">
+        {!stickers.length && <p className="grid h-full place-items-center font-gaegu text-sm text-ink-faint">stick something cute here ✿</p>}
+        <StickerCanvas ref={st.canvasRef} stickers={stickers} onChange={save} />
+      </div>
+      <StickerDrawer open={st.drawerOpen} onClose={() => st.setDrawerOpen(false)} onAdd={st.onAdd} />
+    </div>
   );
 }

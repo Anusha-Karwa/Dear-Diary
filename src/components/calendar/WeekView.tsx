@@ -4,17 +4,20 @@ import { weekDays } from '@/lib/calendar';
 import { todayKey, toKey } from '@/lib/dates';
 import type { DateKey } from '@/lib/types';
 import { ScribbleCircle } from '../Doodles';
+import { StickerImage } from '../stickers/StickerImage';
 import { CalendarChip, CycleDot, dragState } from './CalendarChip';
 
 interface Props {
   anchor: Date;
   dayMap: Map<DateKey, DayItem[]>;
+  /** date → sticker id to show in the corner */
+  decor?: Map<DateKey, string>;
   onOpenDay: (d: DateKey) => void;
   onMoveTodo: (id: string, date: DateKey) => void;
 }
 
 /** A week spread: rows on phones, 7 tall columns on bigger screens. Shows every item. */
-export function WeekView({ anchor, dayMap, onOpenDay, onMoveTodo }: Props) {
+export function WeekView({ anchor, dayMap, decor, onOpenDay, onMoveTodo }: Props) {
   const today = todayKey();
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-7 sm:gap-0">
@@ -43,6 +46,7 @@ export function WeekView({ anchor, dayMap, onOpenDay, onMoveTodo }: Props) {
                 {isToday && <ScribbleCircle className="-inset-1 h-12 w-12" />}
               </p>
               {dot && <CycleDot kind={dot.kind as 'period' | 'fertile'} />}
+              {decor?.get(key) && <StickerImage id={decor.get(key)!} size={30} className="pointer-events-none mx-auto rotate-6" />}
             </div>
             <div className="min-w-0 flex-1">
               {notes.map((it) => <CalendarChip key={it.key} item={it} size="sm" onMove={onMoveTodo} />)}
