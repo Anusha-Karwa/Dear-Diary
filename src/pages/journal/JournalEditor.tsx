@@ -143,7 +143,7 @@ export function StickerFab({ onClick, hidden }: { onClick: () => void; hidden?: 
           initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
           whileHover={{ rotate: [-8, 8, 0] }} whileTap={{ scale: 0.9 }}
           onClick={onClick}
-          className="fixed bottom-[10.5rem] right-5 z-40 flex h-14 w-14 flex-col items-center justify-center rounded-full border-[2.5px] border-ink/80 bg-butter text-2xl shadow-lift md:bottom-28 md:right-9"
+          className="fixed bottom-[5.5rem] right-4 z-40 flex h-14 w-14 flex-col items-center justify-center rounded-full border-[2.5px] border-ink/80 bg-butter text-2xl shadow-lift md:bottom-28 md:right-9"
           aria-label="Open the sticker drawer"
         >
           ✿<span className="-mt-1 font-round text-[9px]">stickers</span>

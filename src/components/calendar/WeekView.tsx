@@ -20,7 +20,7 @@ interface Props {
 export function WeekView({ anchor, dayMap, decor, onOpenDay, onMoveTodo }: Props) {
   const today = todayKey();
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-7 sm:gap-0">
+    <div className="grid h-full grid-cols-1 grid-rows-7 gap-1 sm:grid-cols-7 sm:grid-rows-1 sm:gap-0">
       {weekDays(anchor).map((d, i) => {
         const key = toKey(d);
         const items = dayMap.get(key) ?? [];
@@ -35,7 +35,7 @@ export function WeekView({ anchor, dayMap, decor, onOpenDay, onMoveTodo }: Props
             tabIndex={0}
             onClick={() => !dragState.justDragged && onOpenDay(key)}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpenDay(key))}
-            className={`flex min-h-[64px] cursor-pointer gap-3 rounded-xl border-2 border-dashed border-paper-line p-2 hover:bg-butter/30 sm:min-h-[300px] sm:flex-col sm:gap-0 sm:rounded-none sm:border-0 sm:border-r-2 ${
+            className={`flex min-h-0 cursor-pointer gap-3 overflow-y-auto rounded-xl border-2 border-dashed border-paper-line px-2 py-1 hover:bg-butter/30 sm:flex-col sm:gap-0 sm:rounded-none sm:border-0 sm:border-r-2 sm:p-2 ${
               i === 6 ? 'sm:border-r-0' : ''
             } ${isToday ? 'bg-blush/30' : ''}`}
           >

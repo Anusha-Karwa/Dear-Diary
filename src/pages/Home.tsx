@@ -7,7 +7,6 @@ import { HabitTracker } from '@/components/home/HabitTracker';
 import { OnThisDay } from '@/components/home/OnThisDay';
 import { TodayTodos } from '@/components/home/TodayTodos';
 import { TopPriorities } from '@/components/home/TopPriorities';
-import { PageHeader } from '@/components/PageHeader';
 import { PageTransition } from '@/components/PageTransition';
 import { greeting } from '@/lib/dates';
 
@@ -21,7 +20,11 @@ export function Home() {
     <PageTransition>
       <div className="relative">
         <DoodleScatter seed="home" count={7} />
-        <PageHeader title={greeting(now)} subtitle={format(now, 'EEEE, d MMMM yyyy')} />
+        {/* kept to one short line so the whole calendar fits on the first screen */}
+        <header className="mb-3 flex flex-wrap items-baseline gap-x-3">
+          <h1 className="text-3xl leading-tight md:text-4xl"><span className="scribble-underline">{greeting(now)}</span></h1>
+          <p className="font-gaegu text-ink-soft">{format(now, 'EEEE, d MMMM')}</p>
+        </header>
 
         <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px] [&>*]:min-w-0">
           <CalendarCard />

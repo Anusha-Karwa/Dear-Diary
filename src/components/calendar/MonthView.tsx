@@ -26,7 +26,7 @@ export function MonthView({ month, dayMap, decor, onOpenDay, onMoveTodo }: Props
   const today = todayKey();
 
   return (
-    <div>
+    <div className="flex h-full flex-col">
       <div className="grid grid-cols-7 pb-1 text-center font-gaegu text-sm text-ink-soft sm:text-base">
         {WEEKDAYS.map((w, i) => (
           <div key={w} className={i >= 5 ? 'text-blush-deep' : ''}>
@@ -34,7 +34,8 @@ export function MonthView({ month, dayMap, decor, onOpenDay, onMoveTodo }: Props
           </div>
         ))}
       </div>
-      <div className="relative grid grid-cols-7" role="grid" aria-label={format(month, 'MMMM yyyy')}>
+      <div className="relative grid min-h-0 flex-1 grid-cols-7" style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+        role="grid" aria-label={format(month, 'MMMM yyyy')}>
         <HandGrid rows={rows} seed={format(month, 'yyyy-MM')} />
         {days.map((d) => {
           const key = toKey(d);
@@ -52,7 +53,7 @@ export function MonthView({ month, dayMap, decor, onOpenDay, onMoveTodo }: Props
               aria-label={`${format(d, 'EEEE d MMMM')}${notes.length ? `, ${notes.length} items` : ''}`}
               onClick={() => !dragState.justDragged && onOpenDay(key)}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpenDay(key))}
-              className={`relative min-h-[68px] cursor-pointer px-0.5 pb-1 pt-1 transition-colors hover:bg-butter/30 sm:min-h-[96px] sm:px-1.5 lg:min-h-[112px] ${
+              className={`relative min-h-0 cursor-pointer overflow-hidden px-0.5 pb-0.5 pt-0.5 transition-colors hover:bg-butter/30 sm:px-1.5 sm:pt-1 ${
                 inMonth ? '' : 'opacity-35'
               }`}
             >

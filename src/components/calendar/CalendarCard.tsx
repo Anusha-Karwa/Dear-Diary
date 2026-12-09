@@ -85,12 +85,16 @@ export function CalendarCard() {
   const pageKey = `${view}:${start}`;
 
   return (
-    <section aria-label="Calendar" className="paper-card relative px-2 pb-3 pt-7 sm:px-5 sm:pb-5">
+    <section
+      aria-label="Calendar"
+      // height = screen minus the greeting line, page padding and (on phones) the tab bar + home-indicator area
+      className="paper-card relative flex h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] min-h-[340px] flex-col px-2 pb-2 pt-6 sm:px-4 sm:pb-3 md:h-[calc(100dvh-7.5rem)] md:min-h-[520px]"
+    >
       <WashiTape seed="cal-tape-l" pattern="gingham" color="blush" rotate={-32} width={84} className="-left-5 -top-1" />
       <WashiTape seed="cal-tape-r" pattern="striped" color="lavender" rotate={30} width={84} className="-right-5 -top-1" />
 
       {/* ---- header ---- */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-2">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 sm:mb-2 sm:px-2">
         <div className="relative flex items-baseline gap-2">
           <AnimatePresence mode="wait" initial={false}>
             <motion.h2
@@ -98,7 +102,7 @@ export function CalendarCard() {
               initial={{ y: -10, opacity: 0, rotate: -3 }}
               animate={{ y: 0, opacity: 1, rotate: -1.5 }}
               exit={{ y: 10, opacity: 0 }}
-              className="text-5xl leading-none sm:text-6xl"
+              className="text-4xl leading-none sm:text-5xl"
             >
               {title}
             </motion.h2>
@@ -124,7 +128,7 @@ export function CalendarCard() {
       </div>
 
       {/* ---- the page, flipping between months/weeks ---- */}
-      <div style={{ perspective: 1400 }}>
+      <div className="min-h-0 flex-1" style={{ perspective: 1400 }}>
         <AnimatePresence mode="wait" custom={dir} initial={false}>
           <motion.div
             key={pageKey}
@@ -133,6 +137,7 @@ export function CalendarCard() {
             initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.28, ease: 'easeOut' }}
             style={{ transformOrigin: dir > 0 ? 'left center' : 'right center' }}
+            className="h-full"
           >
             {view === 'month'
               ? <MonthView month={cursor} dayMap={dayMap} decor={decor} onOpenDay={setOpenDay} onMoveTodo={moveTodo} />
@@ -141,7 +146,7 @@ export function CalendarCard() {
         </AnimatePresence>
       </div>
 
-      <p className="mt-2 flex items-center gap-1.5 px-2 font-gaegu text-sm text-ink-soft">
+      <p className="mt-1 hidden items-center gap-1.5 px-2 font-gaegu text-sm text-ink-soft lg:flex">
         <Heart size={14} /> tap a day to open it · drag a ☐ to-do onto another day to move it
       </p>
 

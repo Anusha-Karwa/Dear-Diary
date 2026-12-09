@@ -54,11 +54,12 @@ export function MicButton() {
 
   return (
     <>
-      <div className="fixed bottom-[5.5rem] right-4 z-40 md:bottom-8 md:right-8">
+      {/* phones: centred in the tab bar · bigger screens: floating bottom-right */}
+      <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.45rem)] left-1/2 z-40 -translate-x-1/2 md:bottom-8 md:left-auto md:right-8 md:translate-x-0">
         <AnimatePresence>
           {bubble !== 'off' && (
-            <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              className="absolute bottom-20 right-0 w-[min(18rem,calc(100vw-2rem))]">
+            <motion.div key="bubble" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+              className="absolute bottom-[4.5rem] left-1/2 w-[min(18rem,calc(100vw-2rem))] -ml-[min(9rem,calc(50vw-1rem))] md:bottom-20 md:left-auto md:right-0 md:ml-0">
               <StickyNote seed="mic-bubble" color="butter" size="sm">
                 {bubble === 'listen' ? (
                   <div aria-live="polite">
@@ -100,7 +101,7 @@ export function MicButton() {
           whileHover={{ rotate: [0, -8, 8, 0], transition: { duration: 0.4 } }}
           whileTap={{ scale: 0.9 }}
           animate={sr.listening ? { boxShadow: '0 0 0 6px rgba(242,167,176,.35), 0 0 28px 8px rgba(242,167,176,.55)' } : { boxShadow: '0 10px 22px -8px rgba(91,75,90,.45)' }}
-          className={`relative grid h-16 w-16 place-items-center rounded-full border-[2.5px] border-ink/80 text-3xl ${sr.listening ? 'bg-blush' : 'bg-lavender'}`}
+          className={`relative grid h-14 w-14 place-items-center rounded-full border-[2.5px] border-ink/80 text-2xl md:h-16 md:w-16 md:text-3xl ${sr.listening ? 'bg-blush' : 'bg-lavender'}`}
         >
           <span aria-hidden>🎙️</span>
         </motion.button>

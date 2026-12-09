@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { NAV } from '@/lib/nav';
 import { PASTEL_BG } from '@/lib/random';
@@ -63,11 +63,14 @@ export function Layout({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-paper-line bg-paper/95 backdrop-blur pb-safe md:hidden"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-6">
-          {NAV.map((n) => {
+        {/* 3 tabs · mic · 3 tabs: on phones the mic lives in the middle slot, so it never covers the calendar */}
+        <ul className="mx-auto grid max-w-lg grid-cols-7">
+          {NAV.map((n, i) => {
             const active = isActive(n.to, pathname);
             return (
-              <li key={n.to}>
+              <Fragment key={n.to}>
+              {i === 3 && <li aria-hidden className="pointer-events-none" />}
+              <li>
                 <NavLink to={n.to} className="flex flex-col items-center gap-0.5 py-2" aria-label={n.label}>
                   <motion.span
                     animate={{ y: active ? -3 : 0, scale: active ? 1.12 : 1 }}
@@ -78,6 +81,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   <span className={`text-[10px] font-round ${active ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{n.short}</span>
                 </NavLink>
               </li>
+              </Fragment>
             );
           })}
         </ul>
