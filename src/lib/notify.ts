@@ -6,6 +6,7 @@
 import { db } from './db';
 import { todayKey } from './dates';
 import { getSettings } from '@/hooks/useSettings';
+import { milestone, OCCASION, upcoming } from './people';
 
 export const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window;
 
@@ -47,11 +48,40 @@ export async function checkReminders() {
   }
 }
 
+/** Fire a notification at most once per key (remembered in the db) */
+async function once(key: string, title: string, body: string) {
+  if (await db.meta.get(key)) return;
+  await db.meta.put({ key, value: Date.now() });
+  notify(title, body);
+}
+
+/** Birthdays & anniversaries: on the day, and the chosen heads-up 1 or 7 days before (from 9:00) */
+export async function checkPeople() {
+  const s = await getSettings();
+  if (!s.notifications.enabled || !s.notifications.birthdays) return;
+  if (!notificationsSupported() || Notification.permission !== 'granted') return;
+  const now = new Date();
+  if (now.getHours() < 9) return;
+  for (const u of upcoming(await db.people.toArray(), now)) {
+    const { person: p, daysAway } = u;
+    const y = u.date.getFullYear();
+    const what = `${OCCASION[p.type].emoji} ${p.name}${p.type === 'birthday' ? '’s birthday' : p.type === 'anniversary' ? '’s anniversary' : ''}`;
+    const extra = milestone(u) ? ` (${milestone(u)})` : '';
+    if (daysAway === 0) await once(`notified:person:${p.id}:${y}:day`, `${what} is today! 🎉`, `Send some love${extra} 💌`);
+    else if (p.headsUpDays && daysAway === p.headsUpDays) {
+      await once(`notified:person:${p.id}:${y}:ahead`, `${what} is ${daysAway === 1 ? 'tomorrow' : `in ${daysAway} days`}`,
+        p.giftIdeas.length ? `Gift ideas: ${p.giftIdeas.slice(0, 3).join(', ')}` : `Time to plan something${extra} 🎁`);
+    }
+  }
+}
+
+const checkAll = () => { checkReminders(); checkPeople(); };
+
 /** Start the reminder loop. Returns a stop function. */
 export function startReminderLoop() {
-  checkReminders();
-  const t = setInterval(checkReminders, 30_000);
-  const onVis = () => document.visibilityState === 'visible' && checkReminders();
+  checkAll();
+  const t = setInterval(checkAll, 30_000);
+  const onVis = () => document.visibilityState === 'visible' && checkAll();
   document.addEventListener('visibilitychange', onVis);
   return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
 }

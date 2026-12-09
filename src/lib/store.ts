@@ -10,15 +10,17 @@ import { pastelFor } from './random';
 import { addPhotos, resizeImage } from './photos';
 import type { BoardResult, BoardSection, LinkPreview } from './ai';
 import type {
-  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, MoodboardItem, MoodboardMeta, Pastel, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
+  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, MoodboardItem, MoodboardMeta, Pastel, Person, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
 } from './types';
 
-type Change = { table: 'todos' | 'calendarItems'; op: 'put' | 'delete'; id: string };
+/** A change to something that may sync to Google. Deletes carry the Google id, since the record is gone. */
+export type Change = { table: 'todos' | 'calendarItems' | 'people'; op: 'put' | 'delete'; id: string; googleEventId?: string };
 type Listener = (c: Change) => void;
 const listeners = new Set<Listener>();
 /** Subscribe to changes of syncable records. Returns an unsubscribe function. */
 export const onChange = (fn: Listener) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = (c: Change) => listeners.forEach((fn) => fn(c));
+const emitPerson = (c: Omit<Change, 'table'>) => emit({ table: 'people', ...c });
 
 /* ------------------------------ To-dos ------------------------------ */
 export const todos = {
@@ -44,8 +46,9 @@ export const todos = {
   },
   move: (id: string, date: DateKey) => todos.update(id, { date }),
   async remove(id: string) {
+    const t = await db.todos.get(id);
     await db.todos.delete(id);
-    emit({ table: 'todos', op: 'delete', id });
+    emit({ table: 'todos', op: 'delete', id, googleEventId: t?.googleEventId });
   },
   /** Persist a new order for the given ids */
   async reorder(ids: string[]) {
@@ -79,8 +82,9 @@ export const calendar = {
     emit({ table: 'calendarItems', op: 'put', id });
   },
   async remove(id: string) {
+    const c = await db.calendarItems.get(id);
     await db.calendarItems.delete(id);
-    emit({ table: 'calendarItems', op: 'delete', id });
+    emit({ table: 'calendarItems', op: 'delete', id, googleEventId: c?.googleEventId });
   },
 };
 
@@ -308,5 +312,25 @@ export const moodboard = {
         type: 'image', url: img.url, title: img.alt, credit: img.credit, aiSection: 'images', width: img.width, height: img.height, externalId: img.id,
       });
     }
+  },
+};
+
+/* ------------------------------ People ------------------------------ */
+
+export const people = {
+  async add(input: Omit<Person, 'id' | 'createdAt' | 'updatedAt'>) {
+    const p: Person = { id: newId(), ...stamp(), ...input };
+    await db.people.add(p);
+    emitPerson({ op: 'put', id: p.id });
+    return p;
+  },
+  async update(id: string, patch: Partial<Person>) {
+    await db.people.update(id, { ...patch, updatedAt: Date.now() });
+    emitPerson({ op: 'put', id });
+  },
+  async remove(id: string) {
+    const p = await db.people.get(id);
+    await db.people.delete(id);
+    emitPerson({ op: 'delete', id, googleEventId: p?.googleEventId });
   },
 };

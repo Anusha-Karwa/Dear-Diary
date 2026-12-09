@@ -19,7 +19,7 @@ const JournalPage = named(() => import('./pages/journal/JournalPage'), 'JournalP
 const JournalEditor = named(() => import('./pages/journal/JournalEditor'), 'JournalEditor');
 const BucketPage = named(() => import('./pages/bucket/BucketPage'), 'BucketPage');
 const MoodboardPage = named(() => import('./pages/bucket/Moodboard'), 'MoodboardPage');
-const PeoplePage = named(() => import('./pages/Placeholders'), 'PeoplePage');
+const PeoplePage = named(() => import('./pages/people/PeoplePage'), 'PeoplePage');
 const CyclePage = named(() => import('./pages/Placeholders'), 'CyclePage');
 const SettingsPage = named(() => import('./pages/SettingsPage'), 'SettingsPage');
 const DesignKit = named(() => import('./pages/DesignKit'), 'DesignKit');

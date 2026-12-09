@@ -85,8 +85,9 @@ export function SettingsPage() {
             <Toggle label="Reminder notifications" checked={settings.notifications.reminders} disabled={!settings.notifications.enabled}
               onChange={(v) => updateSettings({ notifications: { reminders: v } })} />
           </Row>
-          <Row title="🎂 Birthdays & 🌸 cycle nudges" hint="Coming with People (stage 5) and Cycle (stage 6).">
-            <Toggle label="Birthday notifications" checked={false} onChange={() => {}} disabled />
+          <Row title="🎂 Birthdays & anniversaries" hint="On the day at 9:00, plus the heads-up you chose for each person.">
+            <Toggle label="Birthday notifications" checked={settings.notifications.birthdays} disabled={!settings.notifications.enabled}
+              onChange={(v) => updateSettings({ notifications: { birthdays: v } })} />
           </Row>
         </TapedCard>
 
