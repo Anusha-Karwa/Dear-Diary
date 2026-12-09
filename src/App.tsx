@@ -7,6 +7,7 @@ import { useMotionOK } from './hooks/useMotion';
 import { useSettings } from './hooks/useSettings';
 import { setConfettiEnabled } from './lib/confetti';
 import { startReminderLoop } from './lib/notify';
+import { startGoogleSync } from './lib/google';
 import { PageHeader } from './components/PageHeader';
 import { PageTransition } from './components/PageTransition';
 import { Home } from './pages/Home';
@@ -62,6 +63,8 @@ export default function App() {
 
   // fire reminder notifications while the app is open
   useEffect(() => startReminderLoop(), []);
+  // Google Calendar: push local changes, watch online/offline
+  useEffect(() => startGoogleSync(), []);
 
   return (
     // reducedMotion "always" turns off transform/layout animations app-wide; "user" follows the OS

@@ -64,5 +64,5 @@ src/hooks/           useSettings, useMotionOK…
 - [x] Stage 4: Bucket list + moodboards (manual, then AI)
 - [x] Stage 5: People
 - [x] Stage 6: Cycle tracker
-- [ ] Stage 7: Google Calendar sync
+- [x] Stage 7: Google Calendar sync
 - [ ] Stage 8: Voice

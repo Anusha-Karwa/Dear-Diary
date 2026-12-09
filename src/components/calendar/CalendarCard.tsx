@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { addMonths, addWeeks, endOfWeek, format, startOfWeek } from 'date-fns';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { pull } from '@/lib/google';
+import { SyncBadge } from '../SyncBadge';
 import { useDayMap } from '@/hooks/useDayMap';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
@@ -45,6 +47,12 @@ export function CalendarCard() {
   const decor = useLiveQuery(async () => {
     const rows = await db.dayDecor.where('date').between(start, end, true, true).toArray();
     return new Map(rows.filter((r) => r.stickers.length).map((r) => [r.date, r.stickers[0].stickerId]));
+  }, [start, end]);
+
+  // fetch Google events for whatever range is on screen (no-op when Google isn't connected)
+  useEffect(() => {
+    const t = setTimeout(() => void pull(start, end), 400);
+    return () => clearTimeout(t);
   }, [start, end]);
 
   const go = (step: number) => {
@@ -97,6 +105,7 @@ export function CalendarCard() {
           </AnimatePresence>
           <span className="font-gaegu text-xl text-ink-soft">{format(cursor, 'yyyy')}</span>
           <Star size={18} className="ml-1 self-start" />
+          <span className="ml-2 self-center"><SyncBadge /></span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="mr-1 flex rounded-full bg-paper-shade p-0.5 font-round text-sm" role="tablist" aria-label="Calendar view">

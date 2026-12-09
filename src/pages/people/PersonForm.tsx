@@ -87,7 +87,8 @@ export function PersonForm({ open, person, onClose }: { open: boolean; person?: 
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-paper-shade px-3 py-2">
           <span className="text-sm">
             📅 Add to Google Calendar as a yearly event
-            {!settings.google.connected && <span className="block text-xs text-ink-soft">connect Google in Settings first</span>}
+            {!settings.google.connected ? <span className="block text-xs text-ink-soft">connect Google in Settings first</span>
+              : !settings.google.syncBirthdays && <span className="block text-xs text-ink-soft">also turn on birthday sync in Settings</span>}
           </span>
           <Toggle label="Sync to Google Calendar" checked={sync} onChange={setSync} />
         </div>

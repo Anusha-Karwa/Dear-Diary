@@ -23,6 +23,9 @@ Optional: `ANTHROPIC_MODEL` to choose the Claude model (defaults to `claude-opus
    - **Authorized JavaScript origins**: `http://localhost:5173`, `http://localhost:3000` and your Vercel URL (e.g. `https://my-2027.vercel.app`).
    - You don't need redirect URIs (the app uses the Google Identity Services token client).
 5. Copy the **Client ID** (ends in `.apps.googleusercontent.com`) into `VITE_GOOGLE_CLIENT_ID`.
+6. In the planner: **Settings → Google Calendar → Connect**. Google sign-in tokens last about an hour; when one expires the calendar shows **🔑 reconnect**: tap it.
+
+What syncs: events, reminders (as events with a pop-up alert) and to-dos that have a date, both ways for events. Birthdays/anniversaries only if you switch on *Sync birthdays* in Settings **and** tick sync on that person. The cycle tracker never syncs. Sample data is never sent.
 
 ## 2. Anthropic API key
 1. Go to <https://console.anthropic.com/> → sign in → **Settings → API keys → Create key**.

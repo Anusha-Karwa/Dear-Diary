@@ -10,6 +10,9 @@ import { clearSampleData } from '@/lib/seed';
 import { notificationsSupported, requestPermission } from '@/lib/notify';
 import { Link } from 'react-router-dom';
 import { PinSettings } from './cycle/PinSettings';
+import { connectGoogle, disconnectGoogle, GOOGLE_CLIENT_ID, setBirthdaySync, syncNow, useSyncStatus } from '@/lib/google';
+import { SyncBadge } from '@/components/SyncBadge';
+import { formatDistanceToNow } from 'date-fns';
 
 function Row({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -58,9 +61,7 @@ export function SettingsPage() {
         </TapedCard>
 
         <TapedCard seed="set-google" title="Google Calendar" index={1}>
-          <Row title="Connect Google Calendar" hint="Two-way sync arrives in stage 7.">
-            <button className="btn-soft" disabled>Connect</button>
-          </Row>
+          <GoogleSettings />
         </TapedCard>
 
         <TapedCard seed="set-notif" title="Notifications" index={2}>
@@ -126,5 +127,49 @@ export function SettingsPage() {
         </TapedCard>
       </div>
     </PageTransition>
+  );
+}
+
+function GoogleSettings() {
+  const settings = useSettings();
+  const status = useSyncStatus();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const run = async (fn: () => Promise<void>, ok?: string) => {
+    setBusy(true);
+    try { await fn(); if (ok) toast(ok); } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+  };
+
+  if (!GOOGLE_CLIENT_ID) {
+    return (
+      <p className="text-sm text-ink-soft">
+        To connect, add your Google OAuth Client ID as <code className="rounded bg-paper-shade px-1">VITE_GOOGLE_CLIENT_ID</code> in Vercel and redeploy. SETUP.md walks you through it.
+      </p>
+    );
+  }
+  if (!settings.google.connected) {
+    return (
+      <>
+        <Row title="Two-way sync" hint="Events, reminders and dated to-dos go to your Google Calendar; your Google events show up here. Your cycle data never syncs.">
+          <button className="btn-primary" disabled={busy} onClick={() => run(() => connectGoogle(true), 'Google Calendar connected ✓')}>Connect</button>
+        </Row>
+      </>
+    );
+  }
+  return (
+    <>
+      <Row title="Connected ✓" hint={status.lastSync ? `last synced ${formatDistanceToNow(status.lastSync)} ago` : status.message}>
+        <div className="flex items-center gap-2">
+          <SyncBadge />
+          <button className="btn-soft" disabled={busy} onClick={() => run(syncNow)}>Sync now</button>
+        </div>
+      </Row>
+      <Row title="🎂 Birthdays & anniversaries" hint="Adds the people you marked “sync” as yearly all-day events.">
+        <Toggle label="Sync birthdays to Google" checked={settings.google.syncBirthdays} onChange={(v) => run(() => setBirthdaySync(v))} />
+      </Row>
+      <Row title="Disconnect" hint="Stops syncing. Events already in Google stay there.">
+        <button className="btn-ghost border-2 border-dashed border-blush-deep" disabled={busy} onClick={() => run(disconnectGoogle, 'Google Calendar disconnected')}>Disconnect</button>
+      </Row>
+    </>
   );
 }

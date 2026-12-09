@@ -16,7 +16,7 @@ import { useStickerPage } from '@/hooks/useStickerPage';
 import type { PlacedSticker } from '@/lib/types';
 import { StickerCanvas } from '../stickers/StickerCanvas';
 import { StickerDrawer } from '../stickers/StickerDrawer';
-import type { CalendarKind, DateKey, Priority } from '@/lib/types';
+import type { CalendarItem, CalendarKind, DateKey, Priority } from '@/lib/types';
 import { BottomSheet } from '../BottomSheet';
 import { EmptyState } from '../EmptyState';
 import { useToast } from '../Toast';
@@ -149,23 +149,25 @@ function DayRow({ item, onEdit }: { item: DayItem; onEdit: () => void }) {
   );
 }
 
-/** Add or edit an event / to-do / note / reminder */
+/** Add or edit an event / to-do / note / reminder. When editing, waits for the item before showing the fields. */
 function ItemForm({ date, kind, editId, onDone }: { date: DateKey; kind: AddKind; editId?: string; onDone: () => void }) {
-  const existing = useLiveQuery(() => (editId ? db.calendarItems.get(editId) : undefined), [editId]);
-  const [title, setTitle] = useState('');
-  const [time, setTime] = useState(kind === 'reminder' ? '09:00' : '');
-  const [endTime, setEndTime] = useState('');
-  const [notes, setNotes] = useState('');
-  const [onDate, setOnDate] = useState(date);
+  const existing = useLiveQuery(() => (editId ? db.calendarItems.get(editId) : undefined), [editId], null);
+  if (editId && !existing) return null; // still loading (or gone)
+  return <ItemFormFields key={editId ?? kind} date={date} kind={kind} editId={editId} existing={existing ?? undefined} onDone={onDone} />;
+}
+
+function ItemFormFields({ date, kind, editId, existing, onDone }: {
+  date: DateKey; kind: AddKind; editId?: string; existing?: CalendarItem; onDone: () => void;
+}) {
+  // start from the saved values, so nothing you type can be overwritten by a late load
+  const [title, setTitle] = useState(existing?.title ?? '');
+  const [time, setTime] = useState(existing?.time ?? (kind === 'reminder' ? '09:00' : ''));
+  const [endTime, setEndTime] = useState(existing?.endTime ?? '');
+  const [notes, setNotes] = useState(existing?.notes ?? '');
+  const [onDate, setOnDate] = useState(existing?.date ?? date);
   const [priority, setPriority] = useState<Priority>('medium');
   const settings = useSettings();
   const toast = useToast();
-
-  useEffect(() => {
-    if (!existing) return;
-    setTitle(existing.title); setTime(existing.time ?? ''); setEndTime(existing.endTime ?? '');
-    setNotes(existing.notes ?? ''); setOnDate(existing.date);
-  }, [existing]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
