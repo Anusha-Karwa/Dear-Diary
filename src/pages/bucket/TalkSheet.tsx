@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Cloud, Sparkle, Star } from '@/components/Doodles';
 import { useToast } from '@/components/Toast';
@@ -13,8 +13,12 @@ import { useSpeechRecognition } from '@/lib/voice';
 const EXAMPLE = 'I want a Goa trip: sunset beach photos in flowy white dresses, cafe hopping in Assagao, a scooter ride, film-camera vibes…';
 
 /** "🎙️ Talk to create moodboard": speak (or type), then the AI builds or adds to the board. */
-export function TalkSheet({ open, onClose, item, meta, images }: {
+export function TalkSheet({ open, onClose, item, meta, images, initialText, autoGo }: {
   open: boolean; onClose: () => void; item: BucketItem; meta?: MoodboardMeta; images: MoodboardItem[];
+  /** words already spoken to the floating mic */
+  initialText?: string;
+  /** dream it up straight away (coming from the mic) */
+  autoGo?: boolean;
 }) {
   const sr = useSpeechRecognition();
   const [busy, setBusy] = useState(false);
@@ -26,9 +30,18 @@ export function TalkSheet({ open, onClose, item, meta, images }: {
   // fresh start each time the sheet opens (sr's functions are stable)
   useEffect(() => { if (!open) { sr.stop(); sr.reset(); setError(null); } }, [open, sr.stop, sr.reset]);
 
-  const go = async () => {
+  // arriving from the floating mic: fill in what was said and start dreaming once
+  const started = useRef(false);
+  useEffect(() => {
+    if (!open || !initialText || !autoGo || started.current) return;
+    started.current = true;
+    sr.setTranscript(initialText);
+    void go(initialText);
+  }, [open, initialText, autoGo]); // `go` reads the latest board on each render; we only want this once
+
+  const go = async (override?: string) => {
     sr.stop();
-    const said = text;
+    const said = override ?? text;
     if (!said) return;
     setBusy(true); setError(null);
     const mode = hasBoard ? 'add' : 'create';
@@ -75,7 +88,7 @@ export function TalkSheet({ open, onClose, item, meta, images }: {
           {error && <p className="rounded-xl bg-blush/70 px-3 py-2 text-sm" role="alert">{error}</p>}
           <div className="flex justify-end gap-2">
             {text && <button className="btn-ghost" onClick={sr.reset}>clear</button>}
-            <motion.button whileTap={{ scale: 0.95 }} className="btn-primary" disabled={!text} onClick={go}>
+            <motion.button whileTap={{ scale: 0.95 }} className="btn-primary" disabled={!text} onClick={() => go()}>
               {hasBoard ? 'Add to my board ✨' : 'Dream it up ✨'}
             </motion.button>
           </div>

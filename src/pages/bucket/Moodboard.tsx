@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { DoodleScatter } from '@/components/Doodles';
 import { EmptyState } from '@/components/EmptyState';
@@ -35,9 +35,13 @@ export function MoodboardPage() {
 }
 
 function Board({ item }: { item: BucketItem }) {
-  const meta = useLiveQuery(() => db.moodboardMeta.get(item.id), [item.id]);
+  // null = no board yet, undefined = still loading
+  const metaOrNull = useLiveQuery(async () => (await db.moodboardMeta.get(item.id)) ?? null, [item.id]);
+  const meta = metaOrNull ?? undefined;
   const items = useLiveQuery(() => db.moodboardItems.where('bucketId').equals(item.id).sortBy('order'), [item.id]) ?? [];
-  const [talk, setTalk] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const fromVoice = params.get('talk');
+  const [talk, setTalk] = useState(!!fromVoice);
   const [adding, setAdding] = useState(false);
   const [regen, setRegen] = useState<BoardSection | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -120,7 +124,8 @@ function Board({ item }: { item: BucketItem }) {
         </div>
       )}
 
-      <TalkSheet open={talk} onClose={() => setTalk(false)} item={item} meta={meta} images={images} />
+      <TalkSheet open={talk} onClose={() => { setTalk(false); if (fromVoice) setParams({}, { replace: true }); }}
+        item={item} meta={meta} images={images} initialText={fromVoice ?? undefined} autoGo={!!fromVoice && metaOrNull !== undefined} />
       <AddSheet open={adding} onClose={() => setAdding(false)} bucketId={item.id} />
     </div>
   );

@@ -39,8 +39,9 @@ api/                 serverless functions (secret keys live only here)
 src/components/      WashiTape, TapedCard, StickyNote, Polaroid, Doodles, BottomSheet, Layout, MicButton…
 src/pages/           one file per page
 src/lib/             db (Dexie schema), types, seed, backup, dates, random, confetti, nav
-                     calendar (grid + day items), store (all writes), notify (reminders), habits, moods
-                     (voice, dateParser, ai, google arrive with their stages)
+                     calendar (grid + day items), store (all writes), notify (reminders), habits, moods,
+                     voice + dateParser + intent + voiceActions (the mic), ai (/api client),
+                     google (Calendar sync), cycle + pin (private tracker), people, photos, stickers
 src/hooks/           useSettings, useMotionOK…
 ```
 
@@ -51,6 +52,25 @@ src/hooks/           useSettings, useMotionOK…
 - Use `<TapedCard seed={id}>` for anything that should look taped on. The seed keeps its tape and tilt stable.
 - **New sticker**: add an entry to `BUILTIN_STICKERS` in `src/lib/stickers.tsx` (SVG, viewBox 0 0 100 100).
 - **Stickers on a new page**: `useStickerPage(stickers, save)` + `<StickerCanvas>` over the page + `<StickerDrawer>`.
+
+## Talking to the mic 🎙️
+Tap the floating mic and speak (Chrome, Edge and Safari; elsewhere it offers a text box).
+Keywords decide what gets made, and you always see a card to check and edit before it's saved:
+
+| Say something like | Makes |
+|---|---|
+| "remind me to call mom next Friday at 5pm", "set a timer for 10 minutes" | 📌 Reminder |
+| "note that the wifi password is…", "write down…" | 📝 Note on that date |
+| "dentist appointment on 14 January at 11", "party Saturday 8pm" | 🗓️ Event |
+| "I need to renew my passport by 20th Jan", "add a task to…" | ☑️ To-do |
+| "brain dump learn pottery", "random thought…" | 🧠 Brain dump |
+| "I'm grateful for sunny mornings" | 🫙 Today's gratitude |
+| "Riya's birthday is on 12 March" | 🎂 People |
+| "my period started yesterday", "period ended today" | 🌸 Cycle log |
+| "countdown to Goa trip on 12 February" | ⏳ Countdown |
+| "make a moodboard for my Goa trip…", "I imagine…" | 🎨 AI moodboard |
+
+Dates without a year mean 2027 (or the next upcoming one once 2027 has started). "At 5" means 5 pm.
 
 ## Privacy
 - All data stays in your browser's IndexedDB. Export a JSON backup from Settings regularly.
@@ -65,4 +85,4 @@ src/hooks/           useSettings, useMotionOK…
 - [x] Stage 5: People
 - [x] Stage 6: Cycle tracker
 - [x] Stage 7: Google Calendar sync
-- [ ] Stage 8: Voice
+- [x] Stage 8: Voice

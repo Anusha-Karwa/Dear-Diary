@@ -35,7 +35,7 @@ const FRIENDLY: Record<string, string> = {
  * `transcript` = finalised text so far, `interim` = words still being recognised.
  * Each start() continues after the existing transcript, so you can pause and resume.
  */
-export function useSpeechRecognition(lang = navigator.language || 'en-IN') {
+export function useSpeechRecognition({ lang = navigator.language || 'en-IN', continuous = true }: { lang?: string; continuous?: boolean } = {}) {
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [interim, setInterim] = useState('');
@@ -50,7 +50,7 @@ export function useSpeechRecognition(lang = navigator.language || 'en-IN') {
     setError(null);
     const r = new Ctor();
     r.lang = lang;
-    r.continuous = true;
+    r.continuous = continuous; // false: stops by itself after a pause
     r.interimResults = true;
     r.onresult = (e) => {
       let finalText = '';
@@ -67,7 +67,7 @@ export function useSpeechRecognition(lang = navigator.language || 'en-IN') {
     r.onend = () => { setListening(false); setInterim(''); };
     rec.current = r;
     try { r.start(); setListening(true); } catch { setError('Couldn’t start the microphone.'); }
-  }, [lang]);
+  }, [lang, continuous]);
 
   const stop = useCallback(() => rec.current?.stop(), []);
   const reset = useCallback(() => { setTranscript(''); setInterim(''); setError(null); }, []);
