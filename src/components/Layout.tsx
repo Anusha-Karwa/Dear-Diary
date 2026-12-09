@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Fragment, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { format } from 'date-fns';
 import { NAV } from '@/lib/nav';
 import { PASTEL_BG } from '@/lib/random';
 import { Heart, Star } from './Doodles';
@@ -13,7 +14,8 @@ const isActive = (to: string, path: string) => (to === '/' ? path === '/' : path
  * App frame.
  * - Phone: content + a bottom tab bar.
  * - Desktop (md+): a notebook "spine" sidebar with bookmark tabs on the left.
- * The mic button floats bottom-right everywhere.
+ * The mic sits in the middle of the tab bar on phones and at the foot of the sidebar on bigger screens,
+ * so it never covers the calendar.
  */
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -21,40 +23,40 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh overflow-x-clip md:flex">
       {/* ---------- Desktop sidebar ---------- */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r-2 border-dashed border-paper-line px-4 py-6 md:flex">
-        <div className="relative mb-8 px-2">
-          <p className="font-hand text-5xl leading-none">my 2027</p>
-          <p className="font-gaegu text-lg text-ink-soft">little planner ✿</p>
-          <Heart size={20} className="absolute right-6 top-0 rotate-12" />
+      <aside className="sticky top-0 hidden h-dvh w-44 shrink-0 flex-col border-r-2 border-dashed border-paper-line px-2.5 py-5 md:flex">
+        <div className="relative mb-6 px-2">
+          <p className="font-hand text-4xl leading-none">my 2027</p>
+          <p className="mt-1 font-gaegu text-[0.95rem] leading-tight text-ink-soft">{format(new Date(), 'EEEE')},<br />{format(new Date(), 'd MMMM yyyy')}</p>
+          <Heart size={16} className="absolute right-3 top-0 rotate-12" />
         </div>
-        <nav className="flex flex-col gap-2" aria-label="Main">
+        <nav className="flex flex-col gap-1.5" aria-label="Main">
           {NAV.map((n, i) => {
             const active = isActive(n.to, pathname);
             return (
               <NavLink key={n.to} to={n.to} className="relative block">
                 <motion.div
-                  whileHover={{ x: 6, rotate: -1 }}
-                  animate={{ x: active ? 10 : 0 }}
+                  whileHover={{ x: 4, rotate: -1 }}
+                  animate={{ x: active ? 6 : 0 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                  className={`flex items-center gap-3 rounded-r-full rounded-l-lg py-2.5 pl-3 pr-4 font-round text-[1.05rem] ${
+                  className={`flex items-center gap-2 rounded-r-full rounded-l-lg py-2 pl-2.5 pr-3 font-round text-[0.95rem] ${
                     active ? `${PASTEL_BG[n.color]} shadow-note font-semibold` : 'hover:bg-ink/[0.04]'
                   }`}
                   style={{ rotate: active ? `${(i % 2 ? 1 : -1) * 0.8}deg` : undefined }}
                 >
-                  <span className="text-xl">{n.emoji}</span>
+                  <span className="text-lg">{n.emoji}</span>
                   {n.label}
                 </motion.div>
               </NavLink>
             );
           })}
         </nav>
-        <div className="mt-auto flex items-center gap-2 px-2 font-gaegu text-ink-soft">
-          <Star size={16} /> one day at a time
+        <div className="mt-auto flex items-center gap-1.5 px-2 pb-20 font-gaegu text-sm text-ink-soft">
+          <Star size={14} /> one day at a time
         </div>
       </aside>
 
       {/* ---------- Page content ---------- */}
-      <main className="relative mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-36 pt-6 sm:px-6 md:px-10 md:pb-32 md:pt-10">
+      <main className={`relative mx-auto w-full min-w-0 flex-1 px-3 pb-28 pt-3 sm:px-6 md:px-6 md:pb-16 md:pt-5 ${pathname === '/' ? 'max-w-none' : 'max-w-6xl lg:px-10'}`}>
         {children}
       </main>
 

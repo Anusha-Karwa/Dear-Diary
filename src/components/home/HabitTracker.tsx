@@ -40,7 +40,7 @@ export function HabitTracker({ index = 0 }: { index?: number }) {
   }, [logs]);
 
   return (
-    <TapedCard seed="w-habits" index={index} maxTilt={1} wiggle={false}
+    <TapedCard dense seed="w-habits" index={index} maxTilt={1} wiggle={false}
       title={<span className="flex flex-wrap items-center justify-between gap-2">
         <span>Habits · {format(now, 'MMMM')} <span className="text-xl">🌱</span></span>
         <span className="flex gap-1 font-round text-sm">

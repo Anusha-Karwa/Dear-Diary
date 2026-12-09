@@ -54,12 +54,12 @@ export function MicButton() {
 
   return (
     <>
-      {/* phones: centred in the tab bar · bigger screens: floating bottom-right */}
-      <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.45rem)] left-1/2 z-40 -translate-x-1/2 md:bottom-8 md:left-auto md:right-8 md:translate-x-0">
+      {/* phones: centred in the tab bar · bigger screens: at the foot of the sidebar */}
+      <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.45rem)] left-1/2 z-40 -translate-x-1/2 md:bottom-5 md:left-[5.5rem]">
         <AnimatePresence>
           {bubble !== 'off' && (
             <motion.div key="bubble" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-              className="absolute bottom-[4.5rem] left-1/2 w-[min(18rem,calc(100vw-2rem))] -ml-[min(9rem,calc(50vw-1rem))] md:bottom-20 md:left-auto md:right-0 md:ml-0">
+              className="absolute bottom-[4.5rem] left-1/2 w-[min(18rem,calc(100vw-2rem))] -ml-[min(9rem,calc(50vw-1rem))] md:bottom-2 md:left-[4.5rem] md:ml-0">
               <StickyNote seed="mic-bubble" color="butter" size="sm">
                 {bubble === 'listen' ? (
                   <div aria-live="polite">

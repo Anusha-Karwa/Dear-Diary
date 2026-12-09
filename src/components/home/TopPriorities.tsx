@@ -24,7 +24,7 @@ export function TopPriorities({ index = 0 }: { index?: number }) {
   const doneCount = items.filter((i) => i.text && i.done).length;
 
   return (
-    <TapedCard seed="w-priorities" index={index} title={<>Top 3 today <span className="text-xl">⭐</span></>}>
+    <TapedCard dense seed="w-priorities" index={index} title={<>Top 3 today <span className="text-xl">⭐</span></>}>
       <ol className="ruled space-y-0">
         {items.map((it, i) => <PriorityLine key={`${today}-${i}`} i={i} text={it.text} done={it.done} date={today} />)}
       </ol>
@@ -60,7 +60,7 @@ function PriorityLine({ i, text, done, date }: { i: number; text: string; done: 
   // pick up saved text once it loads (or changes elsewhere), unless you're typing
   useEffect(() => { if (!focused) setDraft(text); }, [text, focused]);
   return (
-    <li className="flex h-12 items-center gap-2">
+    <li className="flex h-10 items-center gap-2">
       <span className="w-5 font-hand text-2xl text-blush-deep">{i + 1}.</span>
       <input
         className={`min-w-0 flex-1 bg-transparent font-sticky text-xl outline-none placeholder:text-ink-faint ${done && text ? 'text-ink-soft line-through' : ''}`}

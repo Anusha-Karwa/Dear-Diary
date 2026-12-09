@@ -41,7 +41,7 @@ export function OnThisDay({ index = 0 }: { index?: number }) {
   }, [dates.map((d) => d.key).join()]);
 
   return (
-    <TapedCard seed="w-otd" index={index} title={<>On this day <span className="text-xl">✨</span></>}>
+    <TapedCard dense seed="w-otd" index={index} title={<>On this day <span className="text-xl">✨</span></>}>
       {!data?.length ? (
         <EmptyState emoji="🕰️" title="No memories from this date yet">
           Write in your journal and they'll pop up here in a month, and next year ✿

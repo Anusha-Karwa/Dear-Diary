@@ -87,8 +87,8 @@ export function CalendarCard() {
   return (
     <section
       aria-label="Calendar"
-      // height = screen minus the greeting line, page padding and (on phones) the tab bar + home-indicator area
-      className="paper-card relative flex h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] min-h-[340px] flex-col px-2 pb-2 pt-6 sm:px-4 sm:pb-3 md:h-[calc(100dvh-7.5rem)] md:min-h-[520px]"
+      // height = the whole screen minus page padding (and, on phones, the title line + tab bar + home-indicator area)
+      className="paper-card relative flex h-[calc(100dvh-8.6rem-env(safe-area-inset-bottom))] min-h-[340px] flex-col px-2 pb-2 pt-6 sm:px-4 sm:pb-3 md:h-[calc(100dvh-2.5rem)] md:min-h-[520px]"
     >
       <WashiTape seed="cal-tape-l" pattern="gingham" color="blush" rotate={-32} width={84} className="-left-5 -top-1" />
       <WashiTape seed="cal-tape-r" pattern="striped" color="lavender" rotate={30} width={84} className="-right-5 -top-1" />

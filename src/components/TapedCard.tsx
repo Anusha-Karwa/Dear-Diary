@@ -20,6 +20,8 @@ interface TapedCardProps extends Omit<HTMLMotionProps<'div'>, 'children' | 'titl
   className?: string;
   /** Wiggle on hover (default true) */
   wiggle?: boolean;
+  /** Tighter padding and a smaller title (Home widgets) */
+  dense?: boolean;
 }
 
 /**
@@ -28,7 +30,7 @@ interface TapedCardProps extends Omit<HTMLMotionProps<'div'>, 'children' | 'titl
  */
 export function TapedCard({
   seed, children, title, tape = 'top', tapePattern, tapeColor, maxTilt = 3, index = 0,
-  className = '', wiggle = true, ...rest
+  className = '', wiggle = true, dense = false, ...rest
 }: TapedCardProps) {
   const tilt = tiltFor(seed, maxTilt);
   return (
@@ -37,7 +39,7 @@ export function TapedCard({
       animate={{ opacity: 1, y: 0, scale: 1, rotate: tilt }}
       transition={{ type: 'spring', stiffness: 260, damping: 18, delay: index * 0.07 }}
       whileHover={wiggle ? { rotate: [tilt, tilt - 1.2, tilt + 1.2, tilt], transition: { duration: 0.45 } } : undefined}
-      className={`paper-card p-4 pt-6 sm:p-5 sm:pt-7 ${className}`}
+      className={`paper-card ${dense ? 'p-3 pt-5 sm:p-4 sm:pt-5' : 'p-4 pt-6 sm:p-5 sm:pt-7'} ${className}`}
       {...rest}
     >
       {tape === 'top' && (
@@ -49,7 +51,7 @@ export function TapedCard({
           <WashiTape seed={seed + 'b'} pattern={tapePattern} color={tapeColor} rotate={38} width={64} height={20} className="-right-4 -top-1" />
         </>
       )}
-      {title && <h2 className="mb-2 text-[1.7rem] leading-none">{title}</h2>}
+      {title && <h2 className={`leading-none ${dense ? 'mb-1.5 text-2xl' : 'mb-2 text-[1.7rem]'}`}>{title}</h2>}
       {children}
     </motion.div>
   );
