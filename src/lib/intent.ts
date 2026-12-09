@@ -31,6 +31,13 @@ export interface VoiceCommand {
   personType?: OccasionType;
   birthYear?: number;
   cycleAction?: 'start' | 'end';
+  /** extra details Gemini picked out */
+  endTime?: string;
+  notes?: string;
+  emoji?: string;
+  priority?: 'low' | 'medium' | 'high';
+  /** moodboard: which dream it's for */
+  dreamTitle?: string;
 }
 
 /** Keyword rules, checked in order (more specific first) */
@@ -84,8 +91,11 @@ export function parseCommand(transcript: string, now = new Date()): VoiceCommand
     cmd.personType = /anniversary/i.test(said) ? 'anniversary' : 'birthday';
     // "Riya's birthday is on 12 March" / "birthday of Riya" / "Mom and Dad's anniversary"
     const m = said.match(/([\p{L}][\p{L}'’ &.-]*?)['’]s?\s+(birthday|b-?day|anniversary)/iu) ?? said.match(/(?:birthday|anniversary) (?:of|for) ([\p{L}][\p{L}'’ &.-]*?)(?:\s+(?:is|on|in)\b|$)/iu);
-    const name = m?.[1]?.replace(/^(it'?s|its|it is|add|remember|save)\s+/i, '').replace(/['’]s$/i, '');
-    cmd.text = tidy(name ?? text.replace(/\b(birthday|b-?day|anniversary|is|on)\b/gi, ' '));
+    // drop request words ("can you add my dad's…" → "dad"), then tidy() capitalises → "Dad"
+    let name = m?.[1]?.replace(/['’]s$/i, '');
+    for (let i = 0; name && i < 6; i++) name = name.replace(/^(can|could|would|will)\s+you\s+|^(please|hey|ok(ay)?|add|remember|save|put|set|it'?s|its|it is|a|the|my|our)\s+/i, '');
+    cmd.text = tidy((name ?? text.replace(/\b(birthday|b-?day|anniversary|is|on)\b/gi, ' ')).replace(/\s+and\s+/i, ' & '))
+      .replace(/(^|\s)(\p{Ll})/gu, (_, sp: string, ch: string) => sp + ch.toUpperCase()); // names: "Mom & Dad"
     const y = said.match(/\b(19\d{2}|20[0-2]\d)\b/);
     if (y) cmd.birthYear = Number(y[1]);
   }

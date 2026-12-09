@@ -7,6 +7,7 @@ You need three things. All are free to start.
 | Google OAuth Client ID | `VITE_GOOGLE_CLIENT_ID` | Google Calendar sync (frontend, safe to expose) |
 | Anthropic API key | `ANTHROPIC_API_KEY` (server only) | AI moodboards |
 | Unsplash access key | `UNSPLASH_ACCESS_KEY` (server only) | Moodboard photos |
+| Gemini API key | `GEMINI_API_KEY` (server only) | The mic: understands what you say |
 
 Optional: `ANTHROPIC_MODEL` to choose the Claude model (defaults to `claude-opus-5-5`). On models that support it, the moodboard function opts into Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety filter declines is retried on a fallback model instead of failing.
 
@@ -37,6 +38,16 @@ What syncs: events, reminders (as events with a pop-up alert) and to-dos that ha
 2. Copy the **Access Key** (not the Secret key) into `UNSPLASH_ACCESS_KEY`.
 3. Demo apps get 50 requests/hour, plenty for personal use. The app shows the photographer credits Unsplash requires.
 
+## 4. Gemini API key (the mic's brain)
+1. Go to <https://aistudio.google.com/apikey> and sign in with your Google account.
+2. **Create API key** (pick or create a Google Cloud project). The free tier is plenty for personal use.
+3. Put it in `GEMINI_API_KEY`. Optional: `GEMINI_MODEL` (default `gemini-2.5-flash`).
+4. If the key has *API restrictions*, make sure **Generative Language API** is allowed.
+
+With the key, the mic understands context: “Can you add my dad’s birthday on 23rd July?” becomes
+*🎂 Dad · 23 July*, and one sentence can create several things. Without it, the mic still works using a
+simpler built-in keyword parser.
+
 ## Local env file
 ```bash
 cp .env.example .env.local
@@ -47,9 +58,9 @@ cp .env.example .env.local
 ## Adding the keys to your live site (Vercel)
 Your project **dear-diary-hello** is already connected to GitHub and deploys on every push to `main`.
 1. Open <https://vercel.com> → project **dear-diary-hello** → **Settings → Environment Variables**.
-2. Add `ANTHROPIC_API_KEY` and `UNSPLASH_ACCESS_KEY` (and `VITE_GOOGLE_CLIENT_ID` for stage 7) for **Production** and **Preview**.
+2. Add `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` and `UNSPLASH_ACCESS_KEY` (and `VITE_GOOGLE_CLIENT_ID` for Google Calendar) for **Production** and **Preview**.
 3. **Deployments** → the latest one → **⋯ → Redeploy**, so the new variables are picked up.
-4. Check <https://dear-diary-hello.vercel.app/api/health>: it should say `"anthropic": true, "unsplash": true`.
+4. Check <https://dear-diary-hello.vercel.app/api/health>: it should say `"anthropic": true, "unsplash": true, "gemini": true`.
 
 ## Deploy to Vercel (from scratch)
 1. Push this folder to a GitHub repo (keep it private if you like).

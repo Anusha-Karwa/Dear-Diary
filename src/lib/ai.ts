@@ -66,3 +66,16 @@ export function normaliseUrl(input: string): string | null {
     return null;
   }
 }
+
+export interface AssistantAction {
+  type: string; title: string; date?: string; time?: string; endTime?: string;
+  personType?: 'birthday' | 'anniversary' | 'other'; birthYear?: number; cycleAction?: 'start' | 'end';
+  notes?: string; emoji?: string; priority?: 'low' | 'medium' | 'high'; dreamTitle?: string;
+}
+
+/** Ask Gemini (via /api/assistant) what you meant */
+export function assistantAI(body: { text: string; now: string; timezone: string; dreams: string[] }) {
+  return call<{ actions: AssistantAction[]; reply: string; model: string }>('/api/assistant', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+}

@@ -35,12 +35,12 @@ Framer Motion · date-fns · chrono-node · Dexie.js (IndexedDB) · React Router
 
 ```
 api/                 serverless functions (secret keys live only here)
-                     moodboard.ts (Claude + Unsplash), link-preview.ts, health.ts
+                     assistant.ts (Gemini, the mic), moodboard.ts (Claude + Unsplash), link-preview.ts, health.ts
 src/components/      WashiTape, TapedCard, StickyNote, Polaroid, Doodles, BottomSheet, Layout, MicButton…
 src/pages/           one file per page
 src/lib/             db (Dexie schema), types, seed, backup, dates, random, confetti, nav
                      calendar (grid + day items), store (all writes), notify (reminders), habits, moods,
-                     voice + dateParser + intent + voiceActions (the mic), ai (/api client),
+                     voice + assistant (Gemini) + dateParser/intent (fallback) + voiceActions (the mic), ai (/api client),
                      google (Calendar sync), cycle + pin (private tracker), people, photos, stickers
 src/hooks/           useSettings, useMotionOK…
 ```
@@ -54,8 +54,12 @@ src/hooks/           useSettings, useMotionOK…
 - **Stickers on a new page**: `useStickerPage(stickers, save)` + `<StickerCanvas>` over the page + `<StickerDrawer>`.
 
 ## Talking to the mic 🎙️
-Tap the floating mic and speak (Chrome, Edge and Safari; elsewhere it offers a text box).
-Keywords decide what gets made, and you always see a card to check and edit before it's saved:
+Tap the mic and speak (Chrome, Edge and Safari; elsewhere it offers a text box).
+**Gemini** (`/api/assistant`, key `GEMINI_API_KEY`) works out what you mean and pulls out clean details:
+“Can you add my dad's birthday on 23rd July?” → *🎂 Dad · 23 July*. One sentence can create several things
+(“add mom & dad's anniversary on 2 March and remind me to book dinner the day before at 7”), and a plain
+question just gets an answer. You always see editable cards before anything is saved.
+If Gemini isn't available, a built-in keyword parser takes over:
 
 | Say something like | Makes |
 |---|---|

@@ -21,16 +21,16 @@ export async function saveCommand(cmd: VoiceCommand): Promise<SaveResult> {
   const title = cmd.text.trim();
   switch (cmd.type) {
     case 'reminder':
-      await calendar.add({ kind: 'reminder', title, date: cmd.date ?? todayKey(), time: cmd.time ?? '09:00' });
+      await calendar.add({ kind: 'reminder', title, date: cmd.date ?? todayKey(), time: cmd.time ?? '09:00', notes: cmd.notes });
       return { message: 'Reminder saved 📌' };
     case 'event':
-      await calendar.add({ kind: 'event', title, date: cmd.date ?? todayKey(), time: cmd.time });
+      await calendar.add({ kind: 'event', title, date: cmd.date ?? todayKey(), time: cmd.time, endTime: cmd.endTime, notes: cmd.notes });
       return { message: 'Added to your calendar 🗓️' };
     case 'note':
-      await calendar.add({ kind: 'note', title, date: cmd.date ?? todayKey() });
+      await calendar.add({ kind: 'note', title, date: cmd.date ?? todayKey(), notes: cmd.notes });
       return { message: 'Note stuck on the day 📝' };
     case 'todo':
-      await todos.add({ title, date: cmd.date ?? todayKey() });
+      await todos.add({ title, date: cmd.date ?? todayKey(), priority: cmd.priority });
       return { message: 'To-do added ☑️' };
     case 'braindump':
       await brainDump.add(title);
@@ -47,7 +47,7 @@ export async function saveCommand(cmd: VoiceCommand): Promise<SaveResult> {
       if (!cmd.date) throw new Error('Which date is it? Add it above.');
       const d = fromKey(cmd.date);
       const year = cmd.birthYear ?? (d.getFullYear() < new Date().getFullYear() ? d.getFullYear() : undefined);
-      await people.add({ name: title, type: cmd.personType ?? 'birthday', month: d.getMonth() + 1, day: d.getDate(), year, giftIdeas: [], headsUpDays: 1, syncToGoogle: false });
+      await people.add({ name: title, type: cmd.personType ?? 'birthday', month: d.getMonth() + 1, day: d.getDate(), year, notes: cmd.notes, giftIdeas: [], headsUpDays: 1, syncToGoogle: false });
       return { message: `${cmd.personType === 'anniversary' ? '💞' : '🎂'} ${title} added. It repeats every year` };
     }
     case 'cycle': {
@@ -65,15 +65,17 @@ export async function saveCommand(cmd: VoiceCommand): Promise<SaveResult> {
     }
     case 'countdown':
       if (!cmd.date) throw new Error('When is it? Add the date above.');
-      await countdowns.add({ title, emoji: '✨', targetDate: cmd.date });
+      await countdowns.add({ title, emoji: cmd.emoji ?? '✨', targetDate: cmd.date });
       return { message: `Counting down to ${title} ⏳` };
     case 'moodboard': {
-      const name = dreamTitle(cmd);
+      const name = cmd.dreamTitle ?? dreamTitle(cmd);
       // reuse a dream whose title shares a word with what you said
       const words = name.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
       const match = (await db.bucket.toArray()).find((b) => words.some((w) => b.title.toLowerCase().includes(w)));
-      const id = match?.id ?? (await bucket.add({ title: name, category: 'Travel', emoji: '✨' })).id;
-      return { message: match ? `Opening the ${match.title} board 🎨` : `New dream: ${name} 🌈`, navigateTo: `/bucket/${id}?talk=${encodeURIComponent(cmd.transcript)}` };
+      const exact = (await db.bucket.toArray()).find((b) => b.title.toLowerCase() === name.toLowerCase());
+      const found = exact ?? match;
+      const id = found?.id ?? (await bucket.add({ title: name, category: 'Travel', emoji: cmd.emoji ?? '✨' })).id;
+      return { message: found ? `Opening the ${found.title} board 🎨` : `New dream: ${name} 🌈`, navigateTo: `/bucket/${id}?talk=${encodeURIComponent(cmd.notes ?? cmd.transcript)}` };
     }
   }
 }

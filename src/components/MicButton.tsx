@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useMotionOK } from '@/hooks/useMotion';
-import { parseCommand, type VoiceCommand } from '@/lib/intent';
+import { understand, type Understood } from '@/lib/assistant';
 import { useSpeechRecognition } from '@/lib/voice';
 import { StickyNote } from './StickyNote';
 import { VoiceConfirm } from './voice/VoiceConfirm';
@@ -17,7 +17,8 @@ export function MicButton() {
   const sr = useSpeechRecognition({ continuous: false });
   const [bubble, setBubble] = useState<'off' | 'listen' | 'type'>('off');
   const [typed, setTyped] = useState('');
-  const [command, setCommand] = useState<VoiceCommand | null>(null);
+  const [result, setResult] = useState<Understood | null>(null);
+  const [thinking, setThinking] = useState<string | null>(null);
   const [example, setExample] = useState(0);
   const wasListening = useRef(false);
   const ok = useMotionOK();
@@ -26,7 +27,7 @@ export function MicButton() {
   useEffect(() => {
     if (wasListening.current && !sr.listening) {
       const said = sr.transcript.trim();
-      if (said) { setCommand(parseCommand(said)); setBubble('off'); sr.reset(); }
+      if (said) { setBubble('off'); sr.reset(); void ask(said); }
     }
     wasListening.current = sr.listening;
   }, [sr.listening, sr.transcript, sr.reset]);
@@ -36,6 +37,12 @@ export function MicButton() {
     const t = setInterval(() => setExample((e) => (e + 1) % EXAMPLES.length), 2600);
     return () => clearInterval(t);
   }, [bubble]);
+
+  /** send what was said to the assistant (Gemini, or the basic parser as a fallback) */
+  const ask = async (said: string) => {
+    setThinking(said);
+    try { setResult(await understand(said)); } finally { setThinking(null); }
+  };
 
   const tap = () => {
     if (sr.listening) { sr.stop(); return; }
@@ -48,8 +55,9 @@ export function MicButton() {
   const submitTyped = (e: React.FormEvent) => {
     e.preventDefault();
     if (!typed.trim()) return;
-    setCommand(parseCommand(typed));
+    const said = typed;
     setTyped(''); setBubble('off');
+    void ask(said);
   };
 
   return (
@@ -57,7 +65,16 @@ export function MicButton() {
       {/* phones: centred in the tab bar · bigger screens: at the foot of the sidebar */}
       <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.45rem)] left-1/2 z-40 -translate-x-1/2 md:bottom-5 md:left-[5.5rem]">
         <AnimatePresence>
-          {bubble !== 'off' && (
+          {thinking && (
+            <motion.div key="thinking" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              className="absolute bottom-[4.5rem] left-1/2 w-[min(18rem,calc(100vw-2rem))] -ml-[min(9rem,calc(50vw-1rem))] md:bottom-2 md:left-[4.5rem] md:ml-0">
+              <StickyNote seed="mic-think" color="lavender" size="sm">
+                <p role="status">✨ thinking…</p>
+                <p className="mt-1 text-sm text-ink-soft">“{thinking}”</p>
+              </StickyNote>
+            </motion.div>
+          )}
+          {bubble !== 'off' && !thinking && (
             <motion.div key="bubble" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
               className="absolute bottom-[4.5rem] left-1/2 w-[min(18rem,calc(100vw-2rem))] -ml-[min(9rem,calc(50vw-1rem))] md:bottom-2 md:left-[4.5rem] md:ml-0">
               <StickyNote seed="mic-bubble" color="butter" size="sm">
@@ -106,7 +123,7 @@ export function MicButton() {
           <span aria-hidden>🎙️</span>
         </motion.button>
       </div>
-      <VoiceConfirm command={command} onClose={() => setCommand(null)} />
+      <VoiceConfirm result={result} onClose={() => setResult(null)} />
     </>
   );
 }
