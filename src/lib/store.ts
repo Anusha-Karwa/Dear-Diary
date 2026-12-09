@@ -10,7 +10,7 @@ import { pastelFor } from './random';
 import { addPhotos, resizeImage } from './photos';
 import type { BoardResult, BoardSection, LinkPreview } from './ai';
 import type {
-  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, MoodboardItem, MoodboardMeta, Pastel, Person, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
+  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, CycleDayLog, MoodboardItem, MoodboardMeta, Pastel, Period, Person, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
 } from './types';
 
 /** A change to something that may sync to Google. Deletes carry the Google id, since the record is gone. */
@@ -332,5 +332,20 @@ export const people = {
     const p = await db.people.get(id);
     await db.people.delete(id);
     emitPerson({ op: 'delete', id, googleEventId: p?.googleEventId });
+  },
+};
+
+/* ------------------------------- Cycle -------------------------------
+ * PRIVATE: no change events are emitted for these tables, so the Google
+ * sync can never see them. */
+export const cycle = {
+  async startPeriod(date: DateKey) {
+    await db.periods.add({ id: newId(), ...stamp(), start: date });
+  },
+  updatePeriod: (id: string, patch: Partial<Pick<Period, 'start' | 'end'>>) => db.periods.update(id, { ...patch, updatedAt: Date.now() }),
+  removePeriod: (id: string) => db.periods.delete(id),
+  async setLog(date: DateKey, patch: Partial<Omit<CycleDayLog, 'date' | 'updatedAt'>>) {
+    const cur = (await db.cycleLogs.get(date)) ?? { date, symptoms: [], updatedAt: 0 };
+    await db.cycleLogs.put({ ...cur, ...patch, updatedAt: Date.now() });
   },
 };

@@ -65,6 +65,9 @@ export function CalendarChip({ item, size = 'tiny', onMove }: Props) {
 }
 
 /** Soft dots for cycle markers (only shown if the user opts in) */
-export function CycleDot({ kind }: { kind: 'period' | 'fertile' }) {
-  return <span title={kind === 'period' ? 'Period' : 'Fertile window'} className={`inline-block h-2 w-2 rounded-full ${kind === 'period' ? 'bg-blush-deep/70' : 'bg-mint-deep/70'}`} />;
+export function CycleDot({ kind, predicted }: { kind: 'period' | 'fertile'; predicted?: boolean }) {
+  const color = kind === 'period' ? 'border-blush-deep bg-blush-deep/70' : 'border-mint-deep bg-mint-deep/70';
+  const label = kind === 'period' ? (predicted ? 'Period (predicted)' : 'Period') : 'Fertile window (estimate)';
+  // logged days are filled dots; predictions are hollow rings
+  return <span title={label} aria-label={label} className={`inline-block h-2 w-2 shrink-0 rounded-full border ${color} ${predicted ? '!bg-transparent' : ''}`} />;
 }

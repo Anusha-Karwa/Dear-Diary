@@ -61,7 +61,7 @@ export function MonthView({ month, dayMap, decor, onOpenDay, onMoveTodo }: Props
                   {d.getDate()}
                   {isToday && <ScribbleCircle className="-inset-1.5 h-10 w-10" />}
                 </span>
-                {dots.length > 0 && <CycleDot kind={dots[0].kind as 'period' | 'fertile'} />}
+                {dots.length > 0 && <CycleDot kind={dots[0].kind as 'period' | 'fertile'} predicted={dots[0].predicted} />}
                 {decor?.get(key) && <StickerImage id={decor.get(key)!} size={26} className="pointer-events-none ml-auto -mr-0.5 -mt-1 rotate-12" />}
               </div>
               {/* phones show 2 notes, bigger screens 3 */}

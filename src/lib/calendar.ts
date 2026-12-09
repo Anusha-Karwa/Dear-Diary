@@ -6,7 +6,8 @@ import {
   addDays, eachDayOfInterval, endOfMonth, endOfWeek, isLeapYear, startOfMonth, startOfWeek,
 } from 'date-fns';
 import { fromKey, PLANNER_YEAR, toKey } from './dates';
-import type { CalendarItem, Countdown, DateKey, Pastel, Period, Person, Todo } from './types';
+import type { CalendarItem, Countdown, DateKey, Pastel, Person, Todo } from './types';
+import type { CycleMarker } from './cycle';
 
 export const WEEK_OPTS = { weekStartsOn: 1 as const }; // Monday first, like a paper planner
 
@@ -46,6 +47,8 @@ export interface DayItem {
   /** extra line, e.g. "turning 25" */
   sub?: string;
   fromGoogle?: boolean;
+  /** cycle markers: a prediction rather than a logged day */
+  predicted?: boolean;
 }
 
 export const KIND_EMOJI: Record<DayItemKind, string> = {
@@ -76,13 +79,14 @@ interface Sources {
   todos: Todo[];
   people: Person[];
   countdowns: Countdown[];
-  periods: Period[];
+  /** only passed when the user opted in to cycle dots */
+  cycleMarkers: CycleMarker[];
 }
 
 const ORDER: DayItemKind[] = ['period', 'fertile', 'birthday', 'anniversary', 'occasion', 'countdown', 'event', 'reminder', 'note', 'todo'];
 
 /** Build a map date → items for [start, end] (inclusive DateKeys). */
-export function buildDayMap(src: Sources, start: DateKey, end: DateKey, showCycle: boolean): Map<DateKey, DayItem[]> {
+export function buildDayMap(src: Sources, start: DateKey, end: DateKey): Map<DateKey, DayItem[]> {
   const map = new Map<DateKey, DayItem[]>();
   const add = (d: DateKey, item: DayItem) => {
     if (d < start || d > end) return;
@@ -115,13 +119,11 @@ export function buildDayMap(src: Sources, start: DateKey, end: DateKey, showCycl
   for (const c of src.countdowns) {
     add(c.targetDate, { key: c.id, kind: 'countdown', sourceId: c.id, title: c.title, emoji: '⏳', color: 'baby' });
   }
-  if (showCycle) {
-    for (const p of src.periods) {
-      const last = p.end ?? p.start;
-      for (let d = fromKey(p.start); toKey(d) <= last; d = addDays(d, 1)) {
-        add(toKey(d), { key: `${p.id}:${toKey(d)}`, kind: 'period', sourceId: p.id, title: 'Period' });
-      }
-    }
+  for (const m of src.cycleMarkers) {
+    add(m.date, {
+      key: `cycle:${m.date}`, kind: m.kind, sourceId: 'cycle', predicted: m.predicted,
+      title: m.kind === 'period' ? (m.predicted ? 'Period (predicted)' : 'Period') : 'Fertile window (est.)',
+    });
   }
   for (const arr of map.values()) {
     arr.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || (a.time ?? '99').localeCompare(b.time ?? '99'));

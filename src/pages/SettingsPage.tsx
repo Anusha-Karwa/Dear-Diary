@@ -9,6 +9,7 @@ import { downloadBackup, importAll } from '@/lib/backup';
 import { clearSampleData } from '@/lib/seed';
 import { notificationsSupported, requestPermission } from '@/lib/notify';
 import { Link } from 'react-router-dom';
+import { PinSettings } from './cycle/PinSettings';
 
 function Row({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -91,9 +92,13 @@ export function SettingsPage() {
           </Row>
         </TapedCard>
 
-        <TapedCard seed="set-cycle" title="Cycle tracker PIN" index={3}>
-          <Row title="4-digit PIN lock" hint="Set up with the cycle tracker in stage 6.">
-            <button className="btn-soft" disabled>Set PIN</button>
+        <TapedCard seed="set-cycle" title="Cycle tracker 🌸" index={3}>
+          <Row title="4-digit PIN lock" hint={settings.cycle.pin ? 'On. The Cycle page asks for it each time you open the app.' : 'Keeps the Cycle page private if someone borrows your phone.'}>
+            <PinSettings />
+          </Row>
+          <Row title="🌸 Period may start soon" hint="A heads-up 2 days before the predicted start (estimate).">
+            <Toggle label="Cycle notifications" checked={settings.notifications.cycle} disabled={!settings.notifications.enabled}
+              onChange={(v) => updateSettings({ notifications: { cycle: v } })} />
           </Row>
         </TapedCard>
 

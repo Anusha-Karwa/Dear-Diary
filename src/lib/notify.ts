@@ -7,6 +7,7 @@ import { db } from './db';
 import { todayKey } from './dates';
 import { getSettings } from '@/hooks/useSettings';
 import { milestone, OCCASION, upcoming } from './people';
+import { computeStats } from './cycle';
 
 export const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window;
 
@@ -75,7 +76,18 @@ export async function checkPeople() {
   }
 }
 
-const checkAll = () => { checkReminders(); checkPeople(); };
+/** "Period may start in 2 days 🌸" (opt-in, once per predicted cycle) */
+export async function checkCycle() {
+  const s = await getSettings();
+  if (!s.notifications.enabled || !s.notifications.cycle) return;
+  if (!notificationsSupported() || Notification.permission !== 'granted' || new Date().getHours() < 9) return;
+  const st = computeStats(await db.periods.toArray());
+  if (st.hasData && st.daysUntilNext === 2 && st.nextStart) {
+    await once(`notified:cycle:${st.nextStart.toDateString()}`, 'Period may start in 2 days 🌸', 'Pack some supplies and be gentle with yourself (estimate)');
+  }
+}
+
+const checkAll = () => { checkReminders(); checkPeople(); checkCycle(); };
 
 /** Start the reminder loop. Returns a stop function. */
 export function startReminderLoop() {

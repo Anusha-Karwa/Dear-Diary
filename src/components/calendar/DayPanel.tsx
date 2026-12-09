@@ -102,6 +102,7 @@ function DayRow({ item, onEdit }: { item: DayItem; onEdit: () => void }) {
   const checkRef = useRef<HTMLButtonElement>(null);
   const editable = item.kind === 'event' || item.kind === 'reminder' || item.kind === 'note';
   const peopleKind = item.kind === 'birthday' || item.kind === 'anniversary' || item.kind === 'occasion';
+  const cycleKind = item.kind === 'period' || item.kind === 'fertile';
 
   const remove = async () => {
     if (item.kind === 'todo') await todos.remove(item.sourceId);
@@ -125,7 +126,7 @@ function DayRow({ item, onEdit }: { item: DayItem; onEdit: () => void }) {
           {item.done && '✓'}
         </button>
       ) : (
-        <span className="text-xl">{item.emoji ?? '🗓️'}</span>
+        <span className="text-xl">{item.emoji ?? (item.kind === 'period' ? '🌸' : item.kind === 'fertile' ? '🌿' : '🗓️')}</span>
       )}
       <button
         className={`min-w-0 flex-1 text-left font-sticky text-lg leading-tight ${item.done ? 'line-through opacity-60' : ''}`}
@@ -140,6 +141,7 @@ function DayRow({ item, onEdit }: { item: DayItem; onEdit: () => void }) {
       </button>
       {peopleKind && <Link to="/people" className="chip bg-white/60 text-xs">People ›</Link>}
       {item.kind === 'countdown' && <span className="chip bg-white/60 text-xs">countdown</span>}
+      {cycleKind && <Link to="/cycle" className="chip bg-white/60 text-xs">Cycle ›</Link>}
       {(editable || item.kind === 'todo') && (
         <button onClick={remove} aria-label={`Delete ${item.title}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-white/60">🗑</button>
       )}

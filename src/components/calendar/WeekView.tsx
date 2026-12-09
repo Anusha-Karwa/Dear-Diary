@@ -45,7 +45,7 @@ export function WeekView({ anchor, dayMap, decor, onOpenDay, onMoveTodo }: Props
                 {d.getDate()}
                 {isToday && <ScribbleCircle className="-inset-1 h-12 w-12" />}
               </p>
-              {dot && <CycleDot kind={dot.kind as 'period' | 'fertile'} />}
+              {dot && <CycleDot kind={dot.kind as 'period' | 'fertile'} predicted={dot.predicted} />}
               {decor?.get(key) && <StickerImage id={decor.get(key)!} size={30} className="pointer-events-none mx-auto rotate-6" />}
             </div>
             <div className="min-w-0 flex-1">

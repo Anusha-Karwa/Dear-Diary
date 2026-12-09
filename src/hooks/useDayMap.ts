@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { buildDayMap, type DayItem } from '@/lib/calendar';
+import { cycleMarkers } from '@/lib/cycle';
 import { db } from '@/lib/db';
 import type { DateKey } from '@/lib/types';
 import { useSettings } from './useSettings';
@@ -18,7 +19,8 @@ export function useDayMap(start: DateKey, end: DateKey): Map<DateKey, DayItem[]>
       // cycle data is only read at all when the user has opted in
       cycle.showOnCalendar ? db.periods.toArray() : Promise.resolve([]),
     ]);
-    return buildDayMap({ calendarItems, todos, people, countdowns, periods }, start, end, cycle.showOnCalendar);
+    const markers = cycle.showOnCalendar ? cycleMarkers(periods, start, end) : [];
+    return buildDayMap({ calendarItems, todos, people, countdowns, cycleMarkers: markers }, start, end);
   }, [start, end, cycle.showOnCalendar]);
   return map ?? EMPTY;
 }
