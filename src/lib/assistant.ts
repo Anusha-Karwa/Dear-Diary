@@ -7,6 +7,7 @@
 import { format } from 'date-fns';
 import { ApiError, assistantAI, type AssistantAction } from './ai';
 import { db } from './db';
+import { parseWhen } from './dateParser';
 import { parseCommand, VOICE_TYPES, type VoiceCommand, type VoiceType } from './intent';
 
 export interface Understood {
@@ -21,6 +22,10 @@ export interface Understood {
 function toCommand(a: AssistantAction, transcript: string): VoiceCommand | null {
   if (!(a.type in VOICE_TYPES)) return null;
   const type = a.type as VoiceType;
+  // safety net: Gemini occasionally leaves out a date/time you clearly said, so read it ourselves
+  const said = parseWhen(transcript);
+  if (VOICE_TYPES[type].usesDate && !a.date && said.date) a = { ...a, date: said.date };
+  if (VOICE_TYPES[type].usesTime && !a.time && said.time) a = { ...a, time: said.time };
   return {
     type, transcript, text: a.title,
     date: type === 'gratitude' || type === 'braindump' || type === 'moodboard' ? undefined : a.date,

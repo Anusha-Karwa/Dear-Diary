@@ -141,7 +141,7 @@ async function generate(model: string, key: string, body: Body): Promise<{ r: Re
         systemInstruction: { parts: [{ text: systemPrompt(body) }] },
         contents: [{ role: 'user', parts: [{ text: `<said>${body.text.slice(0, 2000)}</said>` }] }],
         generationConfig: {
-          temperature: 0.2,
+          temperature: 0, // same sentence → same answer
           responseMimeType: 'application/json',
           responseSchema: SCHEMA,
           // quick answers matter more than deep thought for a voice command
