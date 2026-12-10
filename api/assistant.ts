@@ -105,18 +105,19 @@ function clean(a: Record<string, unknown>) {
   };
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') return fail(res, 405, 'Use POST');
-  const body = jsonBody<Body>(req);
-  if (!body?.text?.trim() || !body.now || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(body.now)) return fail(res, 400, 'I didn’t catch that. Try again?');
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return fail(res, 503, 'Gemini isn’t set up yet: add GEMINI_API_KEY in Vercel (see SETUP.md).', 'no_gemini_key');
+interface GeminiReply {
+  candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+  promptFeedback?: { blockReason?: string };
+  error?: { message?: string; status?: string };
+}
 
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+/** The model that last worked, remembered while this server instance is warm */
+let cachedModel: string | undefined;
+
+async function generate(model: string, key: string, body: Body): Promise<{ r: Response | null; data: GeminiReply | null }> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  let r: Response;
   try {
-    r = await fetch(url, {
+    const r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
@@ -131,20 +132,58 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         },
       }),
     });
+    return { r, data: (await r.json().catch(() => null)) as GeminiReply | null };
   } catch {
-    return fail(res, 502, 'Couldn’t reach Gemini. Try again in a moment.', 'network');
+    return { r: null, data: null };
   }
-  const data = (await r.json().catch(() => null)) as {
-    candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
-    promptFeedback?: { blockReason?: string };
-    error?: { message?: string; status?: string };
-  } | null;
+}
+
+/** Ask Google which models this key can use and pick the newest "flash" one (fast + cheap) */
+async function pickModel(key: string): Promise<string | undefined> {
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+    if (!r.ok) return undefined;
+    const d = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+    const names = (d.models ?? [])
+      .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
+      .map((m) => m.name.replace(/^models\//, ''))
+      .filter((n) => /flash/i.test(n) && !/(image|tts|audio|live|embedding|thinking|8b|lite)/i.test(n));
+    const version = (n: string) => Number(n.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+    // newest version first; stable names before previews
+    names.sort((a, b) => version(b) - version(a) || Number(/preview|exp/.test(a)) - Number(/preview|exp/.test(b)));
+    return names[0];
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') return fail(res, 405, 'Use POST');
+  const body = jsonBody<Body>(req);
+  if (!body?.text?.trim() || !body.now || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(body.now)) return fail(res, 400, 'I didn’t catch that. Try again?');
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return fail(res, 503, 'Gemini isn’t set up yet: add GEMINI_API_KEY in Vercel (see SETUP.md).', 'no_gemini_key');
+
+  let model = cachedModel ?? (process.env.GEMINI_MODEL || DEFAULT_MODEL);
+  let { r, data } = await generate(model, key, body);
+  if (r?.status === 404) {
+    // that model name isn't available to this key (Google retires models): find one that is
+    const found = await pickModel(key);
+    if (found && found !== model) {
+      model = found;
+      ({ r, data } = await generate(model, key, body));
+    }
+  }
+  if (!r) return fail(res, 502, 'Couldn’t reach Gemini. Try again in a moment.', 'network');
   if (!r.ok) {
-    if (r.status === 400 && /API key/i.test(data?.error?.message ?? '')) return fail(res, 503, 'Gemini rejected the API key. Check GEMINI_API_KEY in Vercel.', 'bad_gemini_key');
-    if (r.status === 401 || r.status === 403) return fail(res, 503, 'Gemini rejected the API key. Check GEMINI_API_KEY in Vercel.', 'bad_gemini_key');
+    const why = data?.error?.message ? ` Google said: ${data.error.message.slice(0, 160)}` : '';
+    if ((r.status === 400 && /API key/i.test(data?.error?.message ?? '')) || r.status === 401 || r.status === 403) {
+      return fail(res, 503, `Gemini rejected the API key. Check GEMINI_API_KEY in Vercel.${why}`, 'bad_gemini_key');
+    }
     if (r.status === 429) return fail(res, 429, 'Gemini is a bit busy. Try again in a minute ⏳', 'rate_limit');
-    return fail(res, 502, `Gemini had a hiccup (${r.status}). Please try again.`, 'api');
+    return fail(res, 502, `Gemini had a hiccup (${r.status}).${why}`, 'api');
   }
+  if (r.ok) cachedModel = model;
   if (data?.promptFeedback?.blockReason) return fail(res, 422, 'I can’t help with that one. Try saying it differently?', 'blocked');
   const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
   let parsed: { actions?: Record<string, unknown>[]; reply?: string };
