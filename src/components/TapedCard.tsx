@@ -18,7 +18,7 @@ interface TapedCardProps extends Omit<HTMLMotionProps<'div'>, 'children' | 'titl
   /** Delay for the bounce-in, for staggering */
   index?: number;
   className?: string;
-  /** Wiggle on hover (default true) */
+  /** @deprecated cards no longer move on hover; kept so existing callers still compile */
   wiggle?: boolean;
   /** Tighter padding and a smaller title (Home widgets) */
   dense?: boolean;
@@ -26,11 +26,11 @@ interface TapedCardProps extends Omit<HTMLMotionProps<'div'>, 'children' | 'titl
 
 /**
  * A paper card held on with washi tape, placed at a small random tilt.
- * Bounces in on mount and wiggles on hover.
+ * Bounces in when it first appears. Nothing moves on hover.
  */
 export function TapedCard({
   seed, children, title, tape = 'top', tapePattern, tapeColor, maxTilt = 3, index = 0,
-  className = '', wiggle = true, dense = false, ...rest
+  className = '', wiggle: _wiggle, dense = false, ...rest
 }: TapedCardProps) {
   const tilt = tiltFor(seed, maxTilt);
   return (
@@ -38,7 +38,6 @@ export function TapedCard({
       initial={{ opacity: 0, y: 24, scale: 0.94, rotate: tilt * 2 }}
       animate={{ opacity: 1, y: 0, scale: 1, rotate: tilt }}
       transition={{ type: 'spring', stiffness: 260, damping: 18, delay: index * 0.07 }}
-      whileHover={wiggle ? { rotate: [tilt, tilt - 1.2, tilt + 1.2, tilt], transition: { duration: 0.45 } } : undefined}
       className={`paper-card ${dense ? 'p-3 pt-5 sm:p-4 sm:pt-5' : 'p-4 pt-6 sm:p-5 sm:pt-7'} ${className}`}
       {...rest}
     >

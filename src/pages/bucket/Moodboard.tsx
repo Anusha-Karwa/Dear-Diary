@@ -155,7 +155,7 @@ function Swatch({ color, seed }: { color: string; seed: string }) {
   const toast = useToast();
   return (
     <motion.button
-      whileHover={{ y: -4, rotate: 0 }} style={{ rotate: tiltFor(seed, 4) }}
+      style={{ rotate: tiltFor(seed, 4) }}
       onClick={() => { navigator.clipboard?.writeText(color); toast(`Copied ${color} 🎨`); }}
       className="relative w-20 bg-white p-1.5 pb-2 shadow-note sm:w-24" aria-label={`Colour ${color}, tap to copy`}
     >

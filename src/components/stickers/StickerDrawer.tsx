@@ -120,7 +120,7 @@ function DrawerItem({ id, onAdd, setGhost, onRemove }: {
   };
 
   return (
-    <motion.div whileHover={{ rotate: [-4, 4, 0], scale: 1.08 }} className="relative grid aspect-square touch-none place-items-center rounded-2xl hover:bg-butter/40">
+    <motion.div className="relative grid aspect-square touch-none place-items-center rounded-2xl hover:bg-butter/40">
       <button
         className="grid h-full w-full place-items-center"
         aria-label={`Add sticker ${id.replace(/^[bc]:/, '')}`}

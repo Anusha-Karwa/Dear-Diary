@@ -19,7 +19,6 @@ export function Polaroid({ seed, src, caption, alt = '', onClick, className = ''
     <motion.figure
       initial={{ opacity: 0, y: 16, rotate: tilt * 2 }}
       animate={{ opacity: 1, y: 0, rotate: tilt }}
-      whileHover={{ scale: 1.03, rotate: 0, zIndex: 5 }}
       transition={{ type: 'spring', stiffness: 260, damping: 18 }}
       className={`relative bg-white p-2 pb-3 shadow-note ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={onClick}

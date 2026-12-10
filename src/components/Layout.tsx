@@ -35,7 +35,6 @@ export function Layout({ children }: { children: ReactNode }) {
             return (
               <NavLink key={n.to} to={n.to} className="relative block">
                 <motion.div
-                  whileHover={{ x: 4, rotate: -1 }}
                   animate={{ x: active ? 6 : 0 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                   className={`flex items-center gap-2 rounded-r-full rounded-l-lg py-2 pl-2.5 pr-3 font-round text-[0.95rem] ${

@@ -115,7 +115,6 @@ export function MicButton() {
           aria-pressed={sr.listening}
           onClick={tap}
           onContextMenu={(e) => { e.preventDefault(); setBubble('type'); }}
-          whileHover={{ rotate: [0, -8, 8, 0], transition: { duration: 0.4 } }}
           whileTap={{ scale: 0.9 }}
           animate={sr.listening ? { boxShadow: '0 0 0 6px rgba(242,167,176,.35), 0 0 28px 8px rgba(242,167,176,.55)' } : { boxShadow: '0 10px 22px -8px rgba(91,75,90,.45)' }}
           className={`relative grid h-14 w-14 place-items-center rounded-full border-[2.5px] border-ink/80 text-2xl md:h-16 md:w-16 md:text-3xl ${sr.listening ? 'bg-blush' : 'bg-lavender'}`}

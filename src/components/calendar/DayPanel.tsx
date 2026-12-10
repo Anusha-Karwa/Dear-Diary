@@ -63,7 +63,6 @@ export function DayPanel({ date, onClose, onChangeDate }: { date: DateKey | null
               <motion.button
                 key={q.kind}
                 whileTap={{ scale: 0.92 }}
-                whileHover={{ rotate: [-2, 2, 0] }}
                 onClick={() => setForm({ kind: q.kind })}
                 className={`flex flex-col items-center rounded-2xl py-2 font-round text-xs shadow-note ${PASTEL_BG[pastelFor(q.kind)]} ${form?.kind === q.kind && !form.editId ? 'ring-2 ring-ink/50' : ''}`}
               >

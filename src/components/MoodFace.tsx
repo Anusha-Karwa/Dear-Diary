@@ -39,7 +39,7 @@ export function MoodPicker({ value, onChange }: { value?: Mood; onChange: (m: Mo
       {MOODS.map((m) => (
         <motion.button
           key={m.value} type="button" role="radio" aria-checked={value === m.value} aria-label={m.label} title={m.label}
-          whileHover={{ y: -3, rotate: [-6, 6, 0] }} whileTap={{ scale: 0.85 }}
+          whileTap={{ scale: 0.85 }}
           animate={{ scale: value === m.value ? 1.18 : 1, opacity: value && value !== m.value ? 0.5 : 1 }}
           onClick={() => onChange(value === m.value ? undefined : m.value)}
           className={`rounded-full p-0.5 ${value === m.value ? 'ring-2 ring-ink/40' : ''}`}
