@@ -10,5 +10,6 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
     unsplash: Boolean(process.env.UNSPLASH_ACCESS_KEY),
     gemini: Boolean(process.env.GEMINI_API_KEY),
+    database: Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL),
   });
 }

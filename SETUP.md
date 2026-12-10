@@ -8,6 +8,7 @@ You need three things. All are free to start.
 | Anthropic API key | `ANTHROPIC_API_KEY` (server only) | AI moodboards |
 | Unsplash access key | `UNSPLASH_ACCESS_KEY` (server only) | Moodboard photos |
 | Gemini API key | `GEMINI_API_KEY` (server only) | The mic: understands what you say |
+| Neon database | `DATABASE_URL` (added for you by Vercel) | Cloud sync of your data + photos between devices |
 
 Optional: `ANTHROPIC_MODEL` to choose the Claude model (defaults to `claude-opus-5-5`). On models that support it, the moodboard function opts into Anthropic's server-side refusal fallback (`fallbacks: "default"`), so a request a safety filter declines is retried on a fallback model instead of failing.
 
@@ -47,6 +48,20 @@ What syncs: events, reminders (as events with a pop-up alert) and to-dos that ha
 With the key, the mic understands context: “Can you add my dad’s birthday on 23rd July?” becomes
 *🎂 Dad · 23 July*, and one sentence can create several things. Without it, the mic still works using a
 simpler built-in keyword parser.
+
+## 5. Neon database "dear-diary" (cloud sync between your devices)
+1. Open your project in Vercel → **Storage** tab → **Create Database** → choose **Neon** (Serverless Postgres) → **Continue**.
+2. Accept the Neon terms, pick the **Free** plan and a region close to you (e.g. Singapore / Mumbai).
+3. Name the database **dear-diary** → **Create**.
+4. When asked, **connect it to the project `dear-diary-hello`** (all environments). Vercel adds `DATABASE_URL` and friends automatically.
+5. Redeploy (Deployments → newest → ⋯ → Redeploy). Check `/api/health` shows `"database": true`.
+6. In the planner: **Settings → ☁️ Cloud sync → create a sync password** on your first device, then enter the
+   same password on your other devices.
+
+What syncs: journal entries and photos, gratitude, to-dos, Top 3, habits, brain dump, countdowns, calendar items,
+bucket list + moodboards, people, custom stickers. What doesn't: the cycle tracker (stays on each device, as promised),
+settings, and the sample data. The app keeps working offline and catches up when you're back online.
+The tables are created automatically on first use (`planner_records`, `planner_blobs`, `planner_meta`).
 
 ## Local env file
 ```bash

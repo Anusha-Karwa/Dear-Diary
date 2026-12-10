@@ -31,6 +31,8 @@ export class PlannerDB extends Dexie {
   cycleLogs!: Table<CycleDayLog, string>;
   settings!: Table<Settings, string>;
   meta!: Table<{ key: string; value: unknown }, string>;
+  /** local changes waiting to go up to the cloud (Neon) */
+  outbox!: Table<{ key: string; t: string; id: string; at: number }, string>;
 
   constructor() {
     super('planner-2027');
@@ -56,6 +58,8 @@ export class PlannerDB extends Dexie {
       settings: 'id',
       meta: 'key',
     });
+    // v2: cloud sync outbox
+    this.version(2).stores({ outbox: 'key, at' });
   }
 }
 

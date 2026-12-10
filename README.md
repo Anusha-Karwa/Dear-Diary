@@ -76,8 +76,14 @@ If Gemini isn't available, a built-in keyword parser takes over:
 
 Dates without a year mean 2027 (or the next upcoming one once 2027 has started). "At 5" means 5 pm.
 
+## Cloud sync (Neon) ☁️
+Connect a Neon database in Vercel (SETUP.md §5), then Settings → Cloud sync → create a sync password.
+Every device that knows the password shares the same planner, photos included. `/api/cloud` stores records in
+Postgres (last write wins); `src/lib/cloud.ts` keeps an outbox of local changes and pulls others' changes.
+The cycle tracker never leaves the device.
+
 ## Privacy
-- All data stays in your browser's IndexedDB. Export a JSON backup from Settings regularly.
+- Data lives in your browser's IndexedDB, and (if you turn on cloud sync) in your own Neon database, protected by your sync password.
 - Cycle-tracker data never leaves the device and never syncs.
 - API keys are only read by `/api` functions on the server, never in frontend code.
 

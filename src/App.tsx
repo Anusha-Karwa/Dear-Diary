@@ -8,6 +8,7 @@ import { useSettings } from './hooks/useSettings';
 import { setConfettiEnabled } from './lib/confetti';
 import { startReminderLoop } from './lib/notify';
 import { startGoogleSync } from './lib/google';
+import { startCloudSync } from './lib/cloud';
 import { PageHeader } from './components/PageHeader';
 import { PageTransition } from './components/PageTransition';
 import { Home } from './pages/Home';
@@ -65,6 +66,8 @@ export default function App() {
   useEffect(() => startReminderLoop(), []);
   // Google Calendar: push local changes, watch online/offline
   useEffect(() => startGoogleSync(), []);
+  // Neon cloud sync: shares data and photos between your devices
+  useEffect(() => startCloudSync(), []);
 
   return (
     // reducedMotion "always" turns off transform/layout animations app-wide; "user" follows the OS

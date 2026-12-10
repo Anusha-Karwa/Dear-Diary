@@ -10,6 +10,7 @@ import { clearSampleData } from '@/lib/seed';
 import { notificationsSupported, requestPermission } from '@/lib/notify';
 import { Link } from 'react-router-dom';
 import { PinSettings } from './cycle/PinSettings';
+import { CloudSettings } from './CloudSettings';
 import { connectGoogle, disconnectGoogle, GOOGLE_CLIENT_ID, setBirthdaySync, syncNow, useSyncStatus } from '@/lib/google';
 import { SyncBadge } from '@/components/SyncBadge';
 import { formatDistanceToNow } from 'date-fns';
@@ -58,6 +59,10 @@ export function SettingsPage() {
           <Row title="Design kit" hint="Peek at all the tapes, notes and doodles.">
             <Link to="/design-kit" className="btn-soft">Open ✿</Link>
           </Row>
+        </TapedCard>
+
+        <TapedCard seed="set-cloud" title="☁️ Cloud sync (Neon)" index={1}>
+          <CloudSettings />
         </TapedCard>
 
         <TapedCard seed="set-google" title="Google Calendar" index={1}>
