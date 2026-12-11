@@ -4,6 +4,7 @@ import type { Pastel } from './types';
 export interface NavItem { to: string; label: string; short: string; emoji: string; color: Pastel }
 export const NAV: NavItem[] = [
   { to: '/', label: 'Calendar', short: 'Home', emoji: '📅', color: 'blush' },
+  { to: '/today', label: 'Today', short: 'Today', emoji: '☀️', color: 'butter' },
   { to: '/journal', label: 'Journal', short: 'Journal', emoji: '📔', color: 'lavender' },
   { to: '/bucket', label: 'Bucket List', short: 'Dreams', emoji: '🌈', color: 'mint' },
   { to: '/people', label: 'People', short: 'People', emoji: '🎂', color: 'butter' },

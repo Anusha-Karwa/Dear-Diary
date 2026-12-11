@@ -15,7 +15,7 @@ import { useToast } from '../Toast';
 const NEXT_PRIORITY: Record<Priority, Priority> = { low: 'medium', medium: 'high', high: 'low' };
 
 /** Today's to-dos + anything overdue. Add, edit, reorder, check off, carry over. */
-export function TodayTodos({ index = 0 }: { index?: number }) {
+export function TodayTodos({ index = 0, className = '' }: { index?: number; className?: string }) {
   const today = todayKey();
   const live = useLiveQuery(
     () => db.todos.where('date').belowOrEqual(today).filter((t) => t.date === today || !t.done).sortBy('order'),
@@ -40,16 +40,17 @@ export function TodayTodos({ index = 0 }: { index?: number }) {
   const undone = list.filter((t) => !t.done).length;
 
   return (
-    <TapedCard dense seed="w-todos" index={index} title={<>Today's to-dos <span className="text-xl">📝</span></>}>
+    <TapedCard dense seed="w-todos" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>Today's to-dos <span className="text-xl">📝</span></>}>
       <AddTodo categories={categories ?? []} />
       {list.length === 0 ? (
         <EmptyState emoji="🌈" title="Nothing on your list">Enjoy the free time, or add something above.</EmptyState>
       ) : (
         <Reorder.Group
+          layoutScroll
           axis="y"
           values={list}
           onReorder={setList}
-          className="mt-3 space-y-2"
+          className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto"
         >
           <AnimatePresence initial={false} custom={whoosh}>
             {list.map((t) => (

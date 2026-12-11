@@ -13,7 +13,7 @@ import { EmptyState } from '../EmptyState';
 import { TapedCard } from '../TapedCard';
 
 /** "23 days until Goa trip ✈️" with a progress ring. */
-export function Countdowns({ index = 0 }: { index?: number }) {
+export function Countdowns({ index = 0, className = '' }: { index?: number; className?: string }) {
   const today = todayKey();
   const list = useLiveQuery(() => db.countdowns.orderBy('targetDate').toArray(), []);
   const bucket = useLiveQuery(() => db.bucket.toArray(), []);
@@ -22,9 +22,9 @@ export function Countdowns({ index = 0 }: { index?: number }) {
   const sorted = [...(list ?? [])].sort((a, b) => Number(a.targetDate < today) - Number(b.targetDate < today) || a.targetDate.localeCompare(b.targetDate));
 
   return (
-    <TapedCard dense seed="w-countdowns" index={index} title={<>Countdowns <span className="text-xl">⏳</span></>}>
+    <TapedCard dense seed="w-countdowns" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>Countdowns <span className="text-xl">⏳</span></>}>
       {!sorted.length && !adding && <EmptyState emoji="⏳" title="Nothing to count down to… yet" />}
-      <ul className="space-y-3">
+      <ul className="min-h-[52px] flex-1 space-y-1 overflow-y-auto">
         <AnimatePresence>
           {sorted.map((c) => (
             <CountdownRow key={c.id} c={c} today={today} bucketTitle={bucket?.find((b) => b.id === c.bucketItemId)?.title} />
@@ -35,7 +35,7 @@ export function Countdowns({ index = 0 }: { index?: number }) {
         {adding ? (
           <AddCountdown key="form" bucket={bucket ?? []} onDone={() => setAdding(false)} />
         ) : (
-          <motion.button key="btn" className="btn-soft mt-3" onClick={() => setAdding(true)}>+ countdown</motion.button>
+          <motion.button key="btn" className="btn-soft mt-2 shrink-0 self-start !py-1.5 text-sm" onClick={() => setAdding(true)}>+ countdown</motion.button>
         )}
       </AnimatePresence>
     </TapedCard>
@@ -79,8 +79,8 @@ function CountdownRow({ c, today, bucketTitle }: { c: Countdown; today: string; 
 
   return (
     <motion.li ref={ref} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 30 }}
-      className={`group flex items-center gap-3 rounded-2xl px-2 py-2 ${isToday ? 'bg-butter' : ''} ${left < 0 ? 'opacity-60' : ''}`}>
-      <ProgressRing pct={pct} color={PASTEL_DEEP[pastelFor(c.id)]}>{c.emoji}</ProgressRing>
+      className={`group flex items-center gap-3 rounded-2xl px-2 py-1 ${isToday ? 'bg-butter' : ''} ${left < 0 ? 'opacity-60' : ''}`}>
+      <ProgressRing pct={pct} color={PASTEL_DEEP[pastelFor(c.id)]} size={42}>{c.emoji}</ProgressRing>
       <div className="min-w-0 flex-1">
         {isToday ? (
           <motion.p animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.4 }} className="font-hand text-2xl leading-none">It's today!! {c.title} 🎉</motion.p>

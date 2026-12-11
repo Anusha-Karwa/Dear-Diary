@@ -138,7 +138,7 @@ export function MicButton({ variant }: { variant: 'sidebar' | 'tab' }) {
             ))}
             <span className={`relative grid h-9 w-9 place-items-center rounded-full border-2 text-lg ${listening ? 'border-[#F0567A] bg-[#FFE3EA]' : 'border-[#B9B3EA] bg-[#F1EDFF]'}`}>🎙️</span>
           </span>
-          <span className={`font-round text-[10px] ${listening ? 'font-semibold text-[#C93C60]' : 'text-ink-soft'}`}>{listening ? 'listening' : 'Ask'}</span>
+          <span className={`font-round text-[9.5px] ${listening ? 'font-semibold text-[#C93C60]' : 'text-ink-soft'}`}>{listening ? 'listening' : 'Ask'}</span>
         </button>
       )}
       <VoiceConfirm result={result} onClose={() => setResult(null)} />

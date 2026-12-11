@@ -12,7 +12,7 @@ import { TapedCard } from '../TapedCard';
  * Top 3 for today. Stored per date, so they "reset" every morning
  * while past days stay saved (see "past days").
  */
-export function TopPriorities({ index = 0 }: { index?: number }) {
+export function TopPriorities({ index = 0, className = '' }: { index?: number; className?: string }) {
   const today = todayKey();
   const row = useLiveQuery(() => db.priorities.get(today), [today]);
   const past = useLiveQuery(
@@ -24,11 +24,11 @@ export function TopPriorities({ index = 0 }: { index?: number }) {
   const doneCount = items.filter((i) => i.text && i.done).length;
 
   return (
-    <TapedCard dense seed="w-priorities" index={index} title={<>Top 3 today <span className="text-xl">⭐</span></>}>
+    <TapedCard dense seed="w-priorities" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>Top 3 today <span className="text-xl">⭐</span></>}>
       <ol className="ruled space-y-0">
         {items.map((it, i) => <PriorityLine key={`${today}-${i}`} i={i} text={it.text} done={it.done} date={today} />)}
       </ol>
-      <div className="mt-3 flex items-center justify-between font-gaegu text-ink-soft">
+      <div className="mt-2 flex items-center justify-between font-gaegu text-ink-soft">
         <span>{doneCount === 3 ? 'all three! you did it 🎉' : `${doneCount}/3 done`}</span>
         <button className="underline decoration-dotted" onClick={() => setShowPast((s) => !s)}>{showPast ? 'hide' : 'past days ›'}</button>
       </div>
@@ -60,7 +60,7 @@ function PriorityLine({ i, text, done, date }: { i: number; text: string; done: 
   // pick up saved text once it loads (or changes elsewhere), unless you're typing
   useEffect(() => { if (!focused) setDraft(text); }, [text, focused]);
   return (
-    <li className="flex h-10 items-center gap-2">
+    <li className="flex h-9 items-center gap-2">
       <span className="w-5 font-hand text-2xl text-blush-deep">{i + 1}.</span>
       <input
         className={`min-w-0 flex-1 bg-transparent font-sticky text-xl outline-none placeholder:text-ink-faint ${done && text ? 'text-ink-soft line-through' : ''}`}

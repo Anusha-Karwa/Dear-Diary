@@ -11,7 +11,7 @@ import { TapedCard } from '../TapedCard';
 import { useToast } from '../Toast';
 
 /** Messy, undated sticky notes. Each can become a to-do, journal note or bucket-list idea. */
-export function BrainDump({ index = 0 }: { index?: number }) {
+export function BrainDump({ index = 0, className = '' }: { index?: number; className?: string }) {
   const notes = useLiveQuery(() => db.brainDump.orderBy('createdAt').reverse().toArray(), []);
   const [text, setText] = useState('');
 
@@ -23,16 +23,16 @@ export function BrainDump({ index = 0 }: { index?: number }) {
   };
 
   return (
-    <TapedCard dense seed="w-brain" index={index} title={<>Brain dump <span className="text-xl">🧠</span></>} className="dot-grid">
+    <TapedCard dense seed="w-brain" index={index} className={`flex min-h-0 flex-col dot-grid ${className}`} title={<>Brain dump <span className="text-xl">🧠</span></>}>
       <form onSubmit={add} className="flex gap-2">
         <input className="input font-sticky text-lg" placeholder="random thought…" value={text} onChange={(e) => setText(e.target.value)} aria-label="New thought" />
         <button className="btn-primary !px-3" disabled={!text.trim()} aria-label="Add thought">+</button>
       </form>
-      <p className="mt-1 font-gaegu text-sm text-ink-soft">or say “brain dump …” to the mic 🎙️</p>
+      <p className="mt-1 font-gaegu text-sm text-ink-soft lg:hidden">or say “brain dump …” to the mic 🎙️</p>
       {!notes?.length ? (
         <EmptyState emoji="💭" title="Head's all clear">Jot anything here, sort it out later.</EmptyState>
       ) : (
-        <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
+        <div className="mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-3 gap-y-5 overflow-y-auto px-1 pt-2 sm:grid-cols-3">
           <AnimatePresence>{notes.map((n) => <DumpNote key={n.id} note={n} />)}</AnimatePresence>
         </div>
       )}

@@ -29,7 +29,7 @@ function lookbackDates(now = new Date()) {
 const stripHtml = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
 
 /** Journal entries + photos from this date in the past. */
-export function OnThisDay({ index = 0 }: { index?: number }) {
+export function OnThisDay({ index = 0, className = '' }: { index?: number; className?: string }) {
   const dates = lookbackDates();
   const data = useLiveQuery(async () => {
     const entries = await db.journal.where('date').anyOf(dates.map((d) => d.key)).toArray();
@@ -41,13 +41,13 @@ export function OnThisDay({ index = 0 }: { index?: number }) {
   }, [dates.map((d) => d.key).join()]);
 
   return (
-    <TapedCard dense seed="w-otd" index={index} title={<>On this day <span className="text-xl">✨</span></>}>
+    <TapedCard dense seed="w-otd" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>On this day <span className="text-xl">✨</span></>}>
       {!data?.length ? (
         <EmptyState emoji="🕰️" title="No memories from this date yet">
           Write in your journal and they'll pop up here in a month, and next year ✿
         </EmptyState>
       ) : (
-        <div className="space-y-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pt-1">
           {data.map((d) => (
             <div key={d.key}>
               <p className="mb-2 font-gaegu text-ink-soft">{d.label}</p>

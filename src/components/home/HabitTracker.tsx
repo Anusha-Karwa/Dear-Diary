@@ -14,7 +14,7 @@ import { TapedCard } from '../TapedCard';
 const EMOJI_IDEAS = ['💧', '📚', '🧘', '🏃‍♀️', '🌙', '🥗', '✍️', '🎸', '💊', '🌿', '📵', '🛏️'];
 
 /** Habits as rows × days of this month as columns. Tap a circle to tick it. */
-export function HabitTracker({ index = 0 }: { index?: number }) {
+export function HabitTracker({ index = 0, className = '' }: { index?: number; className?: string }) {
   const now = new Date();
   const today = todayKey();
   const days = useMemo(() => eachDayOfInterval({ start: startOfMonth(now), end: endOfMonth(now) }), [format(now, 'yyyy-MM')]); // recompute only when the month changes
@@ -40,10 +40,11 @@ export function HabitTracker({ index = 0 }: { index?: number }) {
   }, [logs]);
 
   return (
-    <TapedCard dense seed="w-habits" index={index} maxTilt={1} wiggle={false}
+    <TapedCard dense seed="w-habits" index={index} className={`flex min-h-0 flex-col ${className}`} maxTilt={1} wiggle={false}
       title={<span className="flex flex-wrap items-center justify-between gap-2">
         <span>Habits · {format(now, 'MMMM')} <span className="text-xl">🌱</span></span>
-        <span className="flex gap-1 font-round text-sm">
+        <span className="flex items-center gap-1 font-round text-sm">
+          {!adding && !editing && <button className="mr-1 rounded-full bg-lavender px-3 py-1 font-semibold text-ink" onClick={() => setAdding(true)}>+ habit</button>}
           {(['grid', 'overview'] as const).map((m) => (
             <button key={m} onClick={() => setMode(m)} className={`rounded-full px-3 py-1 ${mode === m ? 'bg-mint shadow-note' : 'text-ink-soft'}`}>
               {m === 'grid' ? 'Grid' : 'Mini months'}
@@ -74,7 +75,7 @@ export function HabitTracker({ index = 0 }: { index?: number }) {
                 return (
                   <tr key={h.id}>
                     <th scope="row" className="sticky left-0 z-10 bg-[#FFFEFB] pr-2 text-left font-normal">
-                      <button onClick={() => setEditing(h)} className="flex w-32 items-center gap-1.5 py-1 text-left sm:w-44" title="Edit habit">
+                      <button onClick={() => setEditing(h)} className="flex w-32 items-center gap-1.5 py-0.5 text-left sm:w-44" title="Edit habit">
                         <span className="text-lg">{h.emoji}</span>
                         <span className="truncate font-sticky text-base">{h.name}</span>
                         {s > 0 && <span className="ml-auto shrink-0 font-round text-xs">🔥{s}</span>}
@@ -83,7 +84,7 @@ export function HabitTracker({ index = 0 }: { index?: number }) {
                     {days.map((d) => {
                       const k = toKey(d);
                       return (
-                        <td key={k} className={`px-[3px] py-1 ${k === today ? 'bg-blush/30' : ''}`}>
+                        <td key={k} className={`px-[2px] py-[3px] ${k === today ? 'bg-blush/30' : ''}`}>
                           <HabitDot habit={h} date={k} on={set.has(k)} future={k > today} />
                         </td>
                       );
@@ -95,7 +96,7 @@ export function HabitTracker({ index = 0 }: { index?: number }) {
           </table>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid min-h-0 flex-1 grid-cols-2 gap-4 overflow-y-auto sm:grid-cols-3 lg:grid-cols-6">
           {list.map((h) => <MiniMonth key={h.id} habit={h} days={days} ticked={ticks.get(h.id) ?? new Set()} today={today} />)}
         </div>
       )}
@@ -103,9 +104,7 @@ export function HabitTracker({ index = 0 }: { index?: number }) {
       <AnimatePresence mode="wait">
         {adding || editing ? (
           <HabitForm key={editing?.id ?? 'new'} habit={editing ?? undefined} onDone={() => { setAdding(false); setEditing(null); }} />
-        ) : (
-          <motion.button key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="btn-soft mt-3" onClick={() => setAdding(true)}>+ new habit</motion.button>
-        )}
+        ) : null}
       </AnimatePresence>
     </TapedCard>
   );
@@ -122,7 +121,7 @@ function HabitDot({ habit, date, on, future }: { habit: Habit; date: string; on:
       transition={{ duration: 0.3 }}
       aria-label={`${habit.name} on ${date}: ${on ? 'done' : 'not done'}`}
       aria-pressed={on}
-      className="block h-[22px] w-[22px] rounded-full border-2 disabled:opacity-30"
+      className="block h-[19px] w-[19px] rounded-full border-2 disabled:opacity-30"
       style={{ borderColor: PASTEL_DEEP[habit.color], background: on ? PASTEL_DEEP[habit.color] : 'white' }}
     />
   );

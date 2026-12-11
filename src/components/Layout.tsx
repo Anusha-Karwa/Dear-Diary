@@ -71,13 +71,13 @@ export function Layout({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-paper-line bg-white/95 backdrop-blur pb-safe md:hidden"
       >
-        {/* 3 tabs · mic · 3 tabs: on phones the mic lives in the middle slot, so it never covers the calendar */}
-        <ul className="mx-auto grid max-w-lg grid-cols-7">
+        {/* 4 tabs · mic · 3 tabs: on phones the mic lives in a middle slot, so it never covers the calendar */}
+        <ul className="mx-auto grid max-w-lg grid-cols-8">
           {NAV.map((n, i) => {
             const active = isActive(n.to, pathname);
             return (
               <Fragment key={n.to}>
-              {i === 3 && <li>{!desktop && <MicButton variant="tab" />}</li>}
+              {i === 4 && <li>{!desktop && <MicButton variant="tab" />}</li>}
               <li>
                 <NavLink to={n.to} className="flex flex-col items-center gap-0.5 py-2" aria-label={n.label}>
                   <motion.span
@@ -86,7 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   >
                     {n.emoji}
                   </motion.span>
-                  <span className={`text-[10px] font-round ${active ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{n.short}</span>
+                  <span className={`text-[9.5px] font-round ${active ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{n.short}</span>
                 </NavLink>
               </li>
               </Fragment>
