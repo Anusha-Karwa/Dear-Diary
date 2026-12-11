@@ -16,20 +16,8 @@
     @apply bg-paper text-ink font-ui antialiased;
     min-height: 100dvh;
   }
-  /* Fixed paper layer (background-attachment: fixed is ignored on iOS, so use a fixed pseudo-element) */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: #FFFDF7;
-    background-image:
-      var(--paper-grain),
-      radial-gradient(ellipse at 10% 0%, rgba(250, 218, 221, 0.35), transparent 50%),
-      radial-gradient(ellipse at 100% 30%, rgba(230, 230, 250, 0.35), transparent 45%),
-      radial-gradient(ellipse at 0% 100%, rgba(213, 245, 227, 0.3), transparent 45%);
-  }
+  /* plain white page */
+  body::before { content: none; }
   h1, h2, h3 { @apply font-hand; }
   ::selection { background: #FADADD; }
   :focus-visible { outline: 2.5px dashed #B9B3EA; outline-offset: 3px; border-radius: 10px; }
@@ -38,9 +26,8 @@
 @layer components {
   /* A sheet of paper: used by TapedCard */
   .paper-card {
-    @apply rounded-[18px] shadow-paper relative border border-paper-line/70;
-    background-color: #FFFEFB;
-    background-image: var(--paper-grain);
+    @apply rounded-[18px] shadow-paper relative border border-paper-line;
+    background-color: #FFFFFF;
   }
   /* Ruled lines, like a notebook page */
   .ruled {
@@ -95,3 +82,7 @@ html.no-motion *, html.no-motion *::before, html.no-motion *::after {
 .journal-text ul li::before, .journal-preview ul li::before { content: '✿'; color: #F2A7B0; margin-left: -1.3rem; margin-right: 0.45rem; font-size: 0.8em; }
 .journal-text ol, .journal-preview ol { list-style: decimal; padding-left: 1.4rem; }
 .journal-text b, .journal-text strong { font-weight: 700; color: #3F323F; }
+
+/* No visible scrollbars anywhere (wheel, trackpad and touch scrolling still work where content is longer) */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }

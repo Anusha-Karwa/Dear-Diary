@@ -15,7 +15,7 @@ export default {
         butter: { DEFAULT: '#FFF5BA', deep: '#F5DD6B' },
         baby: { DEFAULT: '#D6EAF8', deep: '#94C4EA' },
         peach: { DEFAULT: '#FFE5D0', deep: '#F9B98A' },
-        paper: { DEFAULT: '#FFFDF7', line: '#EFE6D6', shade: '#F7F1E5' },
+        paper: { DEFAULT: '#FFFFFF', line: '#F1E4EA', shade: '#F8F5FB' },
         ink: { DEFAULT: '#5B4B5A', soft: '#8C7A8B', faint: '#BFB2BE' },
       },
       fontFamily: {

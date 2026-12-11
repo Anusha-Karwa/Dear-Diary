@@ -4,7 +4,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DoodleScatter } from '@/components/Doodles';
-import { EmptyState } from '@/components/EmptyState';
 import { MoodPicker } from '@/components/MoodFace';
 import { PageHeader } from '@/components/PageHeader';
 import { PageTransition } from '@/components/PageTransition';
@@ -56,18 +55,20 @@ function Tracker() {
   const s = computeStats(periods);
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="space-y-8">
-        <TapedCard seed="cycle-ring" index={0} maxTilt={1}>
+    <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+      <div className="space-y-6">
+        <TapedCard dense seed="cycle-ring" index={0} maxTilt={1}>
           <CycleRing s={s} />
           <PhaseLegend />
-          {s.phase && <p className="mt-3 text-center font-gaegu text-lg text-ink-soft">{PHASES[s.phase].blurb}</p>}
+          {s.phase && <p className="mt-2 text-center font-gaegu text-ink-soft">{PHASES[s.phase].blurb}</p>}
           <PeriodButtons periods={periods} />
+          <Predictions s={s} />
         </TapedCard>
-        <Predictions s={s} />
       </div>
-      <div className="space-y-8">
+      <div className="space-y-6">
         <DayLog date={logDate} setDate={setLogDate} />
+      </div>
+      <div className="space-y-6 lg:col-span-2 xl:col-span-1">
         <History periods={periods} avgCycle={s.avgCycle} avgPeriod={s.avgPeriod} basedOn={s.cycleLengths.length} />
         <CycleSettings />
       </div>
@@ -96,7 +97,7 @@ function PeriodButtons({ periods }: { periods: Period[] }) {
   };
 
   return (
-    <div className="mt-5 flex flex-col items-center gap-3">
+    <div className="mt-3 flex flex-col items-center gap-2">
       <div className="flex flex-wrap justify-center gap-2">
         {ongoing ? (
           <motion.button whileTap={{ scale: 0.94 }} className="btn-primary" onClick={end}>✓ Period ended {isToday ? 'today' : ''}</motion.button>
@@ -114,36 +115,18 @@ function PeriodButtons({ periods }: { periods: Period[] }) {
 }
 
 function Predictions({ s }: { s: ReturnType<typeof computeStats> }) {
-  const fmt = (d?: Date) => (d ? format(d, 'EEE d MMM') : '-');
+  const fmt = (d?: Date) => (d ? format(d, 'd MMM') : '-');
+  if (!s.hasData) {
+    return <p className="mt-3 rounded-xl bg-paper-shade px-3 py-2 text-center text-xs text-ink-soft">Log your period and I’ll estimate the next one 🔮 (28-day cycle until then)</p>;
+  }
   return (
-    <TapedCard seed="cycle-pred" index={1} title={<>Coming up <span className="text-xl">🔮</span></>}>
-      {!s.hasData ? (
-        <EmptyState emoji="🌸" title="No predictions yet">Log your period and I’ll estimate the next one. Until then I assume a 28-day cycle.</EmptyState>
-      ) : (
-        <div className="space-y-3">
-          <Row emoji="🌸" label="Next period (est.)">
-            {fmt(s.nextStart)} – {fmt(addDays(s.nextStart!, s.avgPeriod - 1))}
-            <span className="block text-sm text-ink-soft">
-              {s.late ? `expected ${-s.daysUntilNext!} day${s.daysUntilNext === -1 ? '' : 's'} ago, may start any day` : s.daysUntilNext === 0 ? 'may start today' : `in about ${s.daysUntilNext} days`}
-            </span>
-          </Row>
-          <Row emoji="🌿" label="Fertile window (est.)">{fmt(s.fertileStart)} – {fmt(s.fertileEnd)}</Row>
-          <Row emoji="✨" label="Ovulation (est.)">{fmt(s.ovulation)}</Row>
-          <p className="rounded-xl bg-paper-shade px-3 py-2 text-xs text-ink-soft">
-            These are estimates from your average cycle ({s.avgCycle} days{s.cycleLengths.length ? `, from ${Math.min(s.cycleLengths.length, 6)} logged cycle${s.cycleLengths.length === 1 ? '' : 's'}` : ', the default until you’ve logged two periods'}).
-            Cycles vary, so please don’t use this for contraception or medical decisions.
-          </p>
-        </div>
-      )}
-    </TapedCard>
-  );
-}
-
-function Row({ emoji, label, children }: { emoji: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="text-2xl">{emoji}</span>
-      <div><p className="font-gaegu text-ink-soft">{label}</p><p className="font-round font-medium">{children}</p></div>
+    <div className="mt-3 space-y-1 rounded-2xl bg-paper-shade px-3 py-2 text-sm">
+      <p>🌸 <b className="font-semibold">Next period</b> {fmt(s.nextStart)} – {fmt(addDays(s.nextStart!, s.avgPeriod - 1))}
+        <span className="text-ink-soft"> · {s.late ? 'may start any day' : s.daysUntilNext === 0 ? 'may start today' : `in ~${s.daysUntilNext} days`}</span></p>
+      <p>🌿 <b className="font-semibold">Fertile window</b> {fmt(s.fertileStart)} – {fmt(s.fertileEnd)} · ✨ ovulation {fmt(s.ovulation)}</p>
+      <p className="text-[11px] leading-snug text-ink-soft">
+        Estimates from your average {s.avgCycle}-day cycle{s.cycleLengths.length ? ` (${Math.min(s.cycleLengths.length, 6)} logged)` : ' (default until two periods are logged)'}. Not for contraception or medical decisions.
+      </p>
     </div>
   );
 }
@@ -160,13 +143,13 @@ function DayLog({ date, setDate }: { date: DateKey; setDate: (d: DateKey) => voi
   };
 
   return (
-    <TapedCard seed="cycle-log" index={2} title={<span className="flex items-center gap-2">
+    <TapedCard dense seed="cycle-log" index={2} title={<span className="flex items-center gap-2">
       <button className="btn-ghost h-8 w-8 !p-0 text-xl" onClick={() => shift(-1)} aria-label="Previous day">‹</button>
       <span>{isToday ? 'How’s today?' : format(fromKey(date), 'EEE d MMM')}</span>
       <button className="btn-ghost h-8 w-8 !p-0 text-xl disabled:opacity-30" onClick={() => shift(1)} disabled={isToday} aria-label="Next day">›</button>
     </span>}>
       <p className="mb-1 font-gaegu text-ink-soft">flow</p>
-      <div className="mb-4 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Flow">
+      <div className="mb-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Flow">
         {FLOWS.map((f) => (
           <button key={f.id} role="radio" aria-checked={log?.flow === f.id}
             onClick={() => cycle.setLog(date, { flow: log?.flow === f.id ? undefined : (f.id as Flow) })}
@@ -176,13 +159,13 @@ function DayLog({ date, setDate }: { date: DateKey; setDate: (d: DateKey) => voi
         ))}
       </div>
       <p className="mb-1 font-gaegu text-ink-soft">symptoms</p>
-      <div className="mb-4 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex flex-wrap gap-1">
         {SYMPTOMS.map((sy) => {
           const on = log?.symptoms.includes(sy.id);
           return (
             <motion.button key={sy.id} whileTap={{ scale: 0.9 }} aria-pressed={!!on} onClick={() => toggleSymptom(sy.id)}
               animate={{ scale: on ? 1.05 : 1 }}
-              className={`chip text-sm ${on ? 'bg-lavender ring-2 ring-ink/30' : 'bg-paper-shade text-ink-soft'}`}>
+              className={`chip !px-2.5 !py-0.5 text-xs ${on ? 'bg-lavender ring-2 ring-ink/30' : 'bg-paper-shade text-ink-soft'}`}>
               <span className="text-base">{sy.emoji}</span> {sy.label}
             </motion.button>
           );
@@ -190,7 +173,7 @@ function DayLog({ date, setDate }: { date: DateKey; setDate: (d: DateKey) => voi
       </div>
       <p className="mb-1 font-gaegu text-ink-soft">mood</p>
       <MoodPicker value={log?.mood} onChange={(mood) => cycle.setLog(date, { mood })} />
-      <textarea className="input mt-4 min-h-[60px] font-sticky text-lg" placeholder="notes for today…"
+      <textarea rows={2} className="input mt-3 font-sticky text-lg" placeholder="notes for today…"
         value={notes ?? log?.notes ?? ''} onChange={(e) => setNotes(e.target.value)}
         onBlur={() => { if (notes !== null) cycle.setLog(date, { notes: notes.trim() || undefined }); setNotes(null); }} aria-label="Notes" />
     </TapedCard>
@@ -201,13 +184,13 @@ function History({ periods, avgCycle, avgPeriod, basedOn }: { periods: Period[];
   const [editing, setEditing] = useState<string | null>(null);
   const desc = [...periods].sort((a, b) => b.start.localeCompare(a.start));
   return (
-    <TapedCard seed="cycle-hist" index={3} title={<>History <span className="text-xl">📖</span></>}>
+    <TapedCard dense seed="cycle-hist" index={3} title={<>History <span className="text-xl">📖</span></>}>
       <div className="mb-4 grid grid-cols-2 gap-3 text-center">
         <div className="rounded-2xl bg-blush/50 py-2"><p className="font-hand text-4xl leading-none">{avgCycle}</p><p className="text-xs text-ink-soft">avg cycle (days){basedOn ? '' : ' · default'}</p></div>
         <div className="rounded-2xl bg-lavender/60 py-2"><p className="font-hand text-4xl leading-none">{avgPeriod}</p><p className="text-xs text-ink-soft">avg period (days)</p></div>
       </div>
       {!desc.length ? <p className="font-gaegu text-ink-soft">nothing logged yet ✿</p> : (
-        <ul className="space-y-2">
+        <ul className="max-h-[260px] space-y-2 overflow-y-auto">
           <AnimatePresence initial={false}>
             {desc.map((p, i) => {
               const prev = desc[i + 1];
@@ -245,7 +228,7 @@ function CycleSettings() {
   const settings = useSettings();
   const toast = useToast();
   return (
-    <TapedCard seed="cycle-set" index={4} title={<>Privacy & nudges <span className="text-xl">🔒</span></>}>
+    <TapedCard dense seed="cycle-set" index={4} title={<>Privacy & nudges <span className="text-xl">🔒</span></>}>
       <p className="mb-3 text-sm text-ink-soft">Cycle data stays only on this device. It never syncs to Google Calendar or anywhere else.</p>
       <div className="space-y-3">
         <label className="flex items-center justify-between gap-3">

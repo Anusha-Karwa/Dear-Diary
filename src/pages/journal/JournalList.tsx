@@ -76,7 +76,7 @@ export function JournalList() {
           {entries?.length ? 'Try another word or mood.' : 'Your first page is one tap away ✿'}
         </EmptyState>
       ) : layout === 'grid' ? (
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           <AnimatePresence>{shown.map((e, i) => <EntryCard key={e.id} entry={e} index={i} />)}</AnimatePresence>
         </div>
       ) : (

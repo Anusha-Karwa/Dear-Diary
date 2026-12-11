@@ -17,10 +17,10 @@ import { formatDistanceToNow } from 'date-fns';
 
 function Row({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-dashed border-paper-line py-3 last:border-0">
+    <div className="flex items-center justify-between gap-4 border-b border-dashed border-paper-line py-2 last:border-0">
       <div>
         <p className="font-round font-medium">{title}</p>
-        {hint && <p className="text-sm text-ink-soft">{hint}</p>}
+        {hint && <p className="text-xs leading-snug text-ink-soft">{hint}</p>}
       </div>
       {children}
     </div>
@@ -51,85 +51,86 @@ export function SettingsPage() {
   return (
     <PageTransition>
       <PageHeader title="Settings" subtitle="make it yours ⚙️" />
-      <div className="grid gap-8 lg:grid-cols-2">
-        <TapedCard seed="set-look" title="Look & feel" index={0}>
-          <Row title="Animations" hint="Bounces, wiggles, confetti and floaty stickers. Your device's “reduce motion” setting is always respected.">
-            <Toggle label="Animations" checked={settings.animations} onChange={(v) => updateSettings({ animations: v })} />
-          </Row>
-          <Row title="Design kit" hint="Peek at all the tapes, notes and doodles.">
-            <Link to="/design-kit" className="btn-soft">Open ✿</Link>
-          </Row>
-        </TapedCard>
-
-        <TapedCard seed="set-cloud" title="☁️ Cloud sync (Neon)" index={1}>
-          <CloudSettings />
-        </TapedCard>
-
-        <TapedCard seed="set-google" title="Google Calendar" index={1}>
-          <GoogleSettings />
-        </TapedCard>
-
-        <TapedCard seed="set-notif" title="Notifications" index={2}>
-          <Row
-            title="Allow notifications"
-            hint={notificationsSupported()
-              ? 'Pings while the planner is open in a tab (or installed to your home screen).'
-              : 'This browser doesn’t support notifications 😢'}
-          >
-            <Toggle
-              label="Allow notifications"
-              checked={settings.notifications.enabled}
-              disabled={!notificationsSupported()}
-              onChange={async (v) => {
-                if (!v) return updateSettings({ notifications: { enabled: false } });
-                const p = await requestPermission();
-                await updateSettings({ notifications: { enabled: p === 'granted' } });
-                toast(p === 'granted' ? 'Notifications on 🔔' : 'Notifications are blocked. Allow them in your browser’s site settings.');
-              }}
-            />
-          </Row>
-          <Row title="⏰ Reminders" hint="At the reminder's time (9:00 if it has none).">
-            <Toggle label="Reminder notifications" checked={settings.notifications.reminders} disabled={!settings.notifications.enabled}
-              onChange={(v) => updateSettings({ notifications: { reminders: v } })} />
-          </Row>
-          <Row title="🎂 Birthdays & anniversaries" hint="On the day at 9:00, plus the heads-up you chose for each person.">
-            <Toggle label="Birthday notifications" checked={settings.notifications.birthdays} disabled={!settings.notifications.enabled}
-              onChange={(v) => updateSettings({ notifications: { birthdays: v } })} />
-          </Row>
-        </TapedCard>
-
-        <TapedCard seed="set-cycle" title="Cycle tracker 🌸" index={3}>
-          <Row title="4-digit PIN lock" hint={settings.cycle.pin ? 'On. The Cycle page asks for it each time you open the app.' : 'Keeps the Cycle page private if someone borrows your phone.'}>
-            <PinSettings />
-          </Row>
-          <Row title="🌸 Period may start soon" hint="A heads-up 2 days before the predicted start (estimate).">
-            <Toggle label="Cycle notifications" checked={settings.notifications.cycle} disabled={!settings.notifications.enabled}
-              onChange={(v) => updateSettings({ notifications: { cycle: v } })} />
-          </Row>
-        </TapedCard>
-
-        <TapedCard seed="set-data" title="Your data" index={4} maxTilt={0.8} className="lg:col-span-2">
-          <p className="mb-2 text-sm text-ink-soft">Everything lives only on this device (IndexedDB). Back it up now and then 💾</p>
-          <Row title="Export backup" hint="One JSON file, photos included (as base64).">
-            <button className="btn-primary" onClick={() => downloadBackup().then(() => toast('Backup downloaded 💾'))}>Export</button>
-          </Row>
-          <Row title="Import backup" hint="Replaces everything with the backup's contents.">
-            <button className="btn-soft" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Importing…' : 'Import'}</button>
-            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
-          </Row>
-          <Row title="Clear sample data" hint="Removes the example to-dos, habits, journal entry and so on. Your own stuff stays.">
-            <button
-              className="btn-ghost border-2 border-dashed border-blush-deep"
-              onClick={async () => {
-                if (!confirm('Remove all the sample data?')) return;
-                await clearSampleData();
-                toast('Sample data cleared 🧹');
-              }}
+      <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+        <div className="space-y-5">
+          <TapedCard dense seed="set-look" title="Look & feel" index={0}>
+            <Row title="Animations" hint="Bounces, wiggles, confetti and floaty stickers. Your device's “reduce motion” setting is always respected.">
+              <Toggle label="Animations" checked={settings.animations} onChange={(v) => updateSettings({ animations: v })} />
+            </Row>
+            <Row title="Design kit" hint="Peek at all the tapes, notes and doodles.">
+              <Link to="/design-kit" className="btn-soft">Open ✿</Link>
+            </Row>
+          </TapedCard>
+          <TapedCard dense seed="set-cycle" title="Cycle tracker 🌸" index={3}>
+            <Row title="4-digit PIN lock" hint={settings.cycle.pin ? 'On. The Cycle page asks for it each time you open the app.' : 'Keeps the Cycle page private if someone borrows your phone.'}>
+              <PinSettings />
+            </Row>
+            <Row title="🌸 Period may start soon" hint="A heads-up 2 days before the predicted start (estimate).">
+              <Toggle label="Cycle notifications" checked={settings.notifications.cycle} disabled={!settings.notifications.enabled}
+                onChange={(v) => updateSettings({ notifications: { cycle: v } })} />
+            </Row>
+          </TapedCard>
+        </div>
+        <div className="space-y-5">
+          <TapedCard dense seed="set-cloud" title="☁️ Cloud sync (Neon)" index={1}>
+            <CloudSettings />
+          </TapedCard>
+          <TapedCard dense seed="set-google" title="Google Calendar" index={1}>
+            <GoogleSettings />
+          </TapedCard>
+        </div>
+        <div className="space-y-5">
+          <TapedCard dense seed="set-notif" title="Notifications" index={2}>
+            <Row
+              title="Allow notifications"
+              hint={notificationsSupported()
+                ? 'Pings while the planner is open in a tab (or installed to your home screen).'
+                : 'This browser doesn’t support notifications 😢'}
             >
-              Clear
-            </button>
-          </Row>
-        </TapedCard>
+              <Toggle
+                label="Allow notifications"
+                checked={settings.notifications.enabled}
+                disabled={!notificationsSupported()}
+                onChange={async (v) => {
+                  if (!v) return updateSettings({ notifications: { enabled: false } });
+                  const p = await requestPermission();
+                  await updateSettings({ notifications: { enabled: p === 'granted' } });
+                  toast(p === 'granted' ? 'Notifications on 🔔' : 'Notifications are blocked. Allow them in your browser’s site settings.');
+                }}
+              />
+            </Row>
+            <Row title="⏰ Reminders" hint="At the reminder's time (9:00 if it has none).">
+              <Toggle label="Reminder notifications" checked={settings.notifications.reminders} disabled={!settings.notifications.enabled}
+                onChange={(v) => updateSettings({ notifications: { reminders: v } })} />
+            </Row>
+            <Row title="🎂 Birthdays & anniversaries" hint="On the day at 9:00, plus the heads-up you chose for each person.">
+              <Toggle label="Birthday notifications" checked={settings.notifications.birthdays} disabled={!settings.notifications.enabled}
+                onChange={(v) => updateSettings({ notifications: { birthdays: v } })} />
+            </Row>
+          </TapedCard>
+          <TapedCard dense seed="set-data" title="Your data" index={4} maxTilt={0.8}>
+            <p className="mb-1 text-xs text-ink-soft">Saved on this device (and in the cloud if sync is on). Back it up now and then 💾</p>
+            <Row title="Export backup" hint="One JSON file, photos included (as base64).">
+              <button className="btn-primary" onClick={() => downloadBackup().then(() => toast('Backup downloaded 💾'))}>Export</button>
+            </Row>
+            <Row title="Import backup" hint="Replaces everything with the backup's contents.">
+              <button className="btn-soft" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Importing…' : 'Import'}</button>
+              <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+            </Row>
+            <Row title="Clear sample data" hint="Removes the example to-dos, habits, journal entry and so on. Your own stuff stays.">
+              <button
+                className="btn-ghost border-2 border-dashed border-blush-deep"
+                onClick={async () => {
+                  if (!confirm('Remove all the sample data?')) return;
+                  await clearSampleData();
+                  toast('Sample data cleared 🧹');
+                }}
+              >
+                Clear
+              </button>
+            </Row>
+          </TapedCard>
+        </div>
       </div>
     </PageTransition>
   );

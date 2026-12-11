@@ -20,7 +20,7 @@ export function CycleRing({ s }: { s: CycleStats }) {
   const phase = s.phase ? PHASES[s.phase] : undefined;
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[280px]">
+    <div className="relative mx-auto aspect-square w-full max-w-[200px]">
       <svg viewBox="0 0 240 240" className="h-full w-full" role="img"
         aria-label={day ? `Day ${s.cycleDay} of about ${total}, ${phase?.label}` : 'Cycle ring (no data yet)'}>
         <circle cx="120" cy="120" r={R} fill="none" stroke="#F1E8DA" strokeWidth="22" />

@@ -24,9 +24,9 @@ export function Layout({ children }: { children: ReactNode }) {
   const desktop = useMediaQuery('(min-width: 768px)');
 
   return (
-    <div className="min-h-dvh overflow-x-clip md:flex">
+    <div className="min-h-dvh overflow-x-clip bg-white md:flex md:h-dvh md:overflow-hidden">
       {/* ---------- Desktop sidebar ---------- */}
-      <aside className="sticky top-0 hidden h-dvh w-44 shrink-0 flex-col border-r-2 border-dashed border-paper-line px-2.5 py-5 md:flex">
+      <aside className="hidden h-dvh w-44 shrink-0 flex-col border-r-2 border-dashed border-paper-line bg-white px-2.5 py-5 md:flex">
         <div className="relative mb-6 px-2">
           <p className="font-hand text-4xl leading-none">my 2027</p>
           <p className="mt-1 font-gaegu text-[0.95rem] leading-tight text-ink-soft">{format(new Date(), 'EEEE')},<br />{format(new Date(), 'd MMMM yyyy')}</p>
@@ -59,14 +59,17 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ---------- Page content ---------- */}
-      <main className={`relative mx-auto w-full min-w-0 flex-1 px-3 pb-28 pt-3 sm:px-6 md:px-6 md:pb-16 md:pt-5 ${pathname === '/' ? 'max-w-none' : 'max-w-6xl lg:px-10'}`}>
-        {children}
-      </main>
+      {/* on bigger screens this is the only part that can move (and only if a page is taller than the screen) */}
+      <div className="min-w-0 flex-1 md:h-dvh md:overflow-y-auto md:overscroll-contain">
+        <main className={`relative mx-auto w-full min-w-0 px-3 pb-28 pt-3 sm:px-6 md:px-6 md:pb-6 md:pt-5 ${pathname === '/' ? 'max-w-none' : 'max-w-[1400px] lg:px-8'}`}>
+          {children}
+        </main>
+      </div>
 
       {/* ---------- Phone tab bar ---------- */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-paper-line bg-paper/95 backdrop-blur pb-safe md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-paper-line bg-white/95 backdrop-blur pb-safe md:hidden"
       >
         {/* 3 tabs · mic · 3 tabs: on phones the mic lives in the middle slot, so it never covers the calendar */}
         <ul className="mx-auto grid max-w-lg grid-cols-7">

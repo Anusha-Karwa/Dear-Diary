@@ -137,7 +137,7 @@ function GratitudeJar({ onOpenDay }: { onOpenDay: (d: DateKey) => void }) {
   };
 
   return (
-    <TapedCard seed="g-jar" title={<>Gratitude jar <span className="text-xl">🫙</span></>} maxTilt={1.2}>
+    <TapedCard dense seed="g-jar" title={<>Gratitude jar <span className="text-xl">🫙</span></>} maxTilt={1.2}>
       <div className="relative flex flex-col items-center">
         <AnimatePresence>
           {memory && (
@@ -166,7 +166,7 @@ function GratitudeJar({ onOpenDay }: { onOpenDay: (d: DateKey) => void }) {
         </motion.button>
       </div>
 
-      <div className="mt-6 max-h-[360px] space-y-3 overflow-y-auto pr-1">
+      <div className="mt-4 max-h-[220px] space-y-3 overflow-y-auto pr-1">
         {past.length === 0 ? (
           <EmptyState emoji="🫙" title="Your jar is empty">Fill in today's three lines to drop your first notes in.</EmptyState>
         ) : past.map((d) => (
@@ -194,7 +194,7 @@ function JarArt({ count }: { count: number }) {
     });
   }, [count]);
   return (
-    <svg viewBox="0 0 180 220" width="170" height="208" aria-label={`A jar with ${count} notes`}>
+    <svg viewBox="0 0 180 220" width="140" height="171" aria-label={`A jar with ${count} notes`}>
       <defs>
         <clipPath id="jar-inside"><path d="M40 62 C 26 70, 24 90, 24 120 L 24 186 C 24 202, 36 208, 52 208 L 128 208 C 144 208, 156 202, 156 186 L 156 120 C 156 90, 154 70, 140 62 Z" /></clipPath>
       </defs>
