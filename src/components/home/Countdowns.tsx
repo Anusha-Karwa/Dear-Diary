@@ -22,7 +22,7 @@ export function Countdowns({ index = 0, className = '' }: { index?: number; clas
   const sorted = [...(list ?? [])].sort((a, b) => Number(a.targetDate < today) - Number(b.targetDate < today) || a.targetDate.localeCompare(b.targetDate));
 
   return (
-    <TapedCard dense seed="w-countdowns" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>Countdowns <span className="text-xl">⏳</span></>}>
+    <TapedCard dense seed="w-countdowns" index={index} maxTilt={0.7} className={`flex min-h-0 flex-col ${className}`} title={<>Countdowns <span className="text-xl">⏳</span></>}>
       {!sorted.length && !adding && <EmptyState emoji="⏳" title="Nothing to count down to… yet" />}
       <ul className="min-h-[52px] flex-1 space-y-1 overflow-y-auto">
         <AnimatePresence>

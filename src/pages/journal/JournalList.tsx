@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { MoodFace } from '@/components/MoodFace';
 import { StickerImage } from '@/components/stickers/StickerImage';
 import { TapedCard } from '@/components/TapedCard';
+import { PageBody } from '@/components/PageTransition';
 import { WashiTape } from '@/components/WashiTape';
 import { useObjectUrl } from '@/hooks/useObjectUrl';
 import { db } from '@/lib/db';
@@ -38,12 +39,12 @@ export function JournalList() {
   const newEntry = async () => navigate(`/journal/${(await journal.create(today)).id}`);
 
   return (
-    <div className="space-y-8">
-      <TapedCard seed="j-today" tape="corners" maxTilt={1} className="dot-grid" wiggle={false}>
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <div className="flex-1">
-            <p className="font-hand text-3xl leading-none">{format(new Date(), 'EEEE, d MMMM')} ✿</p>
-            <p className="mt-1 text-ink-soft">{todays ? 'You’ve started today’s page. Keep going!' : 'A fresh page is waiting for you.'}</p>
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <TapedCard dense seed="j-today" tape="corners" maxTilt={0.6} className="dot-grid shrink-0" wiggle={false}>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-[12rem] flex-1">
+            <p className="font-hand text-2xl leading-none sm:text-3xl">{format(new Date(), 'EEEE, d MMMM')} ✿</p>
+            <p className="mt-0.5 text-sm text-ink-soft">{todays ? 'You’ve started today’s page. Keep going!' : 'A fresh page is waiting for you.'}</p>
           </div>
           <div className="flex gap-2">
             <motion.button whileTap={{ scale: 0.95 }} className="btn-primary" onClick={openToday}>{todays ? 'Keep writing ✎' : 'Write today ✎'}</motion.button>
@@ -52,8 +53,8 @@ export function JournalList() {
         </div>
       </TapedCard>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <input className="input max-w-xs" placeholder="🔍 search entries…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search entries" />
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <input className="input max-w-[220px] !py-1.5" placeholder="🔍 search entries…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search entries" />
         <div className="flex items-center gap-1" role="group" aria-label="Filter by mood">
           {MOODS.map((m) => (
             <button key={m.value} onClick={() => setMood(mood === m.value ? null : m.value)} aria-pressed={mood === m.value} title={`Only ${m.label} days`}
@@ -71,17 +72,19 @@ export function JournalList() {
         </div>
       </div>
 
+      <PageBody className="-mx-2 px-2 pb-2 pt-4">
       {!shown.length ? (
         <EmptyState emoji="📔" title={entries?.length ? 'No entries match' : 'No entries yet'}>
           {entries?.length ? 'Try another word or mood.' : 'Your first page is one tap away ✿'}
         </EmptyState>
       ) : layout === 'grid' ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           <AnimatePresence>{shown.map((e, i) => <EntryCard key={e.id} entry={e} index={i} />)}</AnimatePresence>
         </div>
       ) : (
         <ul className="space-y-3">{shown.map((e) => <EntryRow key={e.id} entry={e} />)}</ul>
       )}
+      </PageBody>
     </div>
   );
 }
@@ -102,7 +105,7 @@ function EntryCard({ entry, index }: { entry: JournalEntry; index: number }) {
   const text = htmlToText(entry.html);
   return (
     <Link to={`/journal/${entry.id}`} className="block">
-      <TapedCard seed={entry.id} index={Math.min(index, 6)} className="ruled h-full min-h-[190px]">
+      <TapedCard dense seed={entry.id} index={Math.min(index, 6)} maxTilt={1.5} className="ruled h-full min-h-[150px]">
         <div className="mb-1 flex items-start justify-between gap-2">
           <p className="font-hand text-2xl leading-tight">{format(fromKey(entry.date), 'EEE, d MMM yyyy')}</p>
           {entry.mood && <MoodFace mood={entry.mood} size={30} />}

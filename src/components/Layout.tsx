@@ -27,6 +27,9 @@ export function Layout({ children }: { children: ReactNode }) {
   const decor = usePageDecor(pageKey);
   const ownStickers = /^\/journal\/.+/.test(pathname) || pageKey === '/journal?tab=gratitude';
   const [drawer, setDrawer] = useState(false);
+  // pages that fill exactly one screen (their lists scroll inside): on every device / on laptops and up
+  const fitEverywhere = ['/journal', '/cycle', '/bucket', '/lists', '/people', '/settings'].includes(pathname);
+  const fitOnBigScreens = pathname === '/today';
   const [newNote, setNewNote] = useState<string>();
   const addNote = () => setNewNote(decor.addNote());
   // one mic at a time: in the sidebar on bigger screens, in the tab bar on phones
@@ -76,7 +79,11 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* ---------- Page content ---------- */}
       {/* on bigger screens this is the only part that can move (and only if a page is taller than the screen) */}
       <div className="min-w-0 flex-1 md:h-dvh md:overflow-y-auto md:overscroll-contain">
-        <main className={`relative mx-auto w-full min-w-0 px-3 pb-28 pt-3 sm:px-6 md:px-6 md:pb-6 md:pt-5 ${pathname === '/' ? 'max-w-none' : 'max-w-[1400px] lg:px-8'}`}>
+        <main className={`relative mx-auto w-full min-w-0 px-3 pt-3 sm:px-6 md:px-6 md:pt-5 ${pathname === '/' ? 'max-w-none' : 'max-w-[1400px] lg:px-8'} ${
+          fitEverywhere
+            ? 'flex h-[calc(100dvh-4.75rem-env(safe-area-inset-bottom))] flex-col overflow-hidden pb-2 md:h-dvh md:pb-4'
+            : fitOnBigScreens ? 'pb-28 md:flex md:h-dvh md:flex-col md:overflow-hidden md:pb-4' : 'pb-28 md:pb-6'
+        }`}>
           {children}
           <PageDecorLayer key={pageKey} ref={decor.layerRef} items={decor.items} onChange={decor.save} focusId={newNote} />
         </main>
@@ -87,9 +94,9 @@ export function Layout({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-paper-line bg-white/95 backdrop-blur pb-safe md:hidden"
       >
-        {/* 4 tabs · mic · 3 tabs: on phones the mic lives in a middle slot, so it never covers the calendar */}
+        {/* 4 tabs · mic · 3 tabs (Settings is the ⚙️ button top-right): the mic sits in a middle slot, so it never covers the calendar */}
         <ul className="mx-auto grid max-w-lg grid-cols-8">
-          {NAV.map((n, i) => {
+          {NAV.filter((n) => !n.phoneTop).map((n, i) => {
             const active = isActive(n.to, pathname);
             return (
               <Fragment key={n.to}>
@@ -112,10 +119,16 @@ export function Layout({ children }: { children: ReactNode }) {
       </nav>
 
       {/* phones: sticker + note buttons in the top-right corner */}
-      {!desktop && !ownStickers && (
+      {!desktop && (
         <div className="fixed right-2 top-2 z-40 flex gap-1.5">
-          <button onClick={() => setDrawer((d) => !d)} aria-label="Add a sticker" className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#F2CF4A] bg-[#FFF8D6] text-lg shadow-note">✿</button>
-          <button onClick={addNote} aria-label="Add a sticky note" className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#F7C4D0] bg-[#FFEAF0] text-lg shadow-note">📝</button>
+          {!ownStickers && <>
+            <button onClick={() => setDrawer((d) => !d)} aria-label="Add a sticker" className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#F2CF4A] bg-[#FFF8D6] text-lg shadow-note">✿</button>
+            <button onClick={addNote} aria-label="Add a sticky note" className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#F7C4D0] bg-[#FFEAF0] text-lg shadow-note">📝</button>
+          </>}
+          {NAV.filter((n) => n.phoneTop).map((n) => (
+            <NavLink key={n.to} to={n.to} aria-label={n.label}
+              className={`grid h-9 w-9 place-items-center rounded-full border-2 border-[#A9CFEA] text-lg shadow-note ${isActive(n.to, pathname) ? 'bg-baby' : 'bg-[#EEF7FD]'}`}>{n.emoji}</NavLink>
+          ))}
         </div>
       )}
       <StickerDrawer open={drawer && !ownStickers} onClose={() => setDrawer(false)} onAdd={decor.addSticker} />

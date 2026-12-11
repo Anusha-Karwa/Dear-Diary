@@ -12,7 +12,7 @@ export type Query = (text: string, params?: unknown[]) => Promise<Record<string,
 /** Tables that sync. The cycle tracker (periods, cycleLogs), settings and local bookkeeping never do. */
 export const SYNCED_TABLES = [
   'calendarItems', 'todos', 'priorities', 'habits', 'habitLogs', 'brainDump', 'countdowns', 'journal',
-  'gratitude', 'dayDecor', 'photos', 'customStickers', 'bucket', 'moodboardItems', 'moodboardMeta', 'people', 'pageDecor',
+  'gratitude', 'dayDecor', 'photos', 'customStickers', 'bucket', 'moodboardItems', 'moodboardMeta', 'people', 'pageDecor', 'todoLists',
 ] as const;
 const ALLOWED = new Set<string>(SYNCED_TABLES);
 

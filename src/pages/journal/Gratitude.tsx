@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { StickerCanvas } from '@/components/stickers/StickerCanvas';
 import { StickerDrawer } from '@/components/stickers/StickerDrawer';
 import { StickyNote } from '@/components/StickyNote';
+import { PageBody } from '@/components/PageTransition';
 import { TapedCard } from '@/components/TapedCard';
 import { WashiTape } from '@/components/WashiTape';
 import { useStickerPage } from '@/hooks/useStickerPage';
@@ -29,8 +30,8 @@ export function Gratitude() {
   const shift = (n: number) => setDate((d) => toKey(addDays(fromKey(d), n)));
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <div>
+    <PageBody className="-mx-3 grid items-start gap-6 px-3 pb-4 pt-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-stretch lg:overflow-hidden">
+      <div className="lg:overflow-y-auto">
         <div className="mb-3 flex items-center gap-2">
           <button className="btn-ghost h-9 w-9 !p-0 text-xl" onClick={() => shift(-1)} aria-label="Previous day">‹</button>
           <span className="font-gaegu text-lg">{isToday ? 'today' : format(fromKey(date), 'EEEE d MMMM yyyy')}</span>
@@ -38,9 +39,9 @@ export function Gratitude() {
           {!isToday && <button className="btn-soft !py-1 text-sm" onClick={() => setDate(todayKey())}>back to today</button>}
         </div>
 
-        <div className="paper-card relative px-5 pb-10 pt-10 sm:px-10">
+        <div className="paper-card relative px-5 pb-8 pt-8 sm:px-8">
           <WashiTape seed={'g' + date} pattern="gingham" width={110} className="-top-3 left-1/2 -translate-x-1/2" />
-          <h2 className="text-4xl leading-tight sm:text-5xl">
+          <h2 className="text-3xl leading-tight sm:text-4xl">
             {isToday ? 'Today I’m grateful for…' : `On ${format(fromKey(date), 'EEE d MMM')} I was grateful for…`}
           </h2>
           <ol className="mt-6 space-y-5">
@@ -57,7 +58,7 @@ export function Gratitude() {
 
       <StickerFab onClick={() => st.setDrawerOpen(true)} hidden={st.drawerOpen} />
       <StickerDrawer open={st.drawerOpen} onClose={() => st.setDrawerOpen(false)} onAdd={st.onAdd} />
-    </div>
+    </PageBody>
   );
 }
 
@@ -137,7 +138,7 @@ function GratitudeJar({ onOpenDay }: { onOpenDay: (d: DateKey) => void }) {
   };
 
   return (
-    <TapedCard dense seed="g-jar" title={<>Gratitude jar <span className="text-xl">🫙</span></>} maxTilt={1.2}>
+    <TapedCard dense seed="g-jar" title={<>Gratitude jar <span className="text-xl">🫙</span></>} maxTilt={0.8} className="flex flex-col lg:min-h-0">
       <div className="relative flex flex-col items-center">
         <AnimatePresence>
           {memory && (
@@ -166,7 +167,7 @@ function GratitudeJar({ onOpenDay }: { onOpenDay: (d: DateKey) => void }) {
         </motion.button>
       </div>
 
-      <div className="mt-4 max-h-[220px] space-y-3 overflow-y-auto pr-1">
+      <div className="mt-3 max-h-[220px] space-y-2 overflow-y-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1">
         {past.length === 0 ? (
           <EmptyState emoji="🫙" title="Your jar is empty">Fill in today's three lines to drop your first notes in.</EmptyState>
         ) : past.map((d) => (
@@ -194,7 +195,7 @@ function JarArt({ count }: { count: number }) {
     });
   }, [count]);
   return (
-    <svg viewBox="0 0 180 220" width="140" height="171" aria-label={`A jar with ${count} notes`}>
+    <svg viewBox="0 0 180 220" width="104" height="127" aria-label={`A jar with ${count} notes`}>
       <defs>
         <clipPath id="jar-inside"><path d="M40 62 C 26 70, 24 90, 24 120 L 24 186 C 24 202, 36 208, 52 208 L 128 208 C 144 208, 156 202, 156 186 L 156 120 C 156 90, 154 70, 140 62 Z" /></clipPath>
       </defs>

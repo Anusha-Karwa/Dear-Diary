@@ -2,37 +2,32 @@ import { format } from 'date-fns';
 import { BrainDump } from '@/components/home/BrainDump';
 import { Countdowns } from '@/components/home/Countdowns';
 import { HabitTracker } from '@/components/home/HabitTracker';
-import { OnThisDay } from '@/components/home/OnThisDay';
 import { TodayTodos } from '@/components/home/TodayTodos';
 import { TopPriorities } from '@/components/home/TopPriorities';
 import { PageHeader } from '@/components/PageHeader';
-import { PageTransition } from '@/components/PageTransition';
+import { PageBody, PageTransition } from '@/components/PageTransition';
 
 /**
- * /today: everything for the day on one screen (no page scrolling on laptops and up).
- *   Top 3 + Countdowns · To-dos · Brain dump + On this day
- *   Habits across the bottom
- * Each card fills its space; a long list scrolls inside its own card.
+ * /today: the day on one screen, in two tidy rows (no page scrolling on laptops and up).
+ *   Top 3 · To-dos · Brain dump
+ *   Countdowns · Habits
+ * Cards sit in a plain grid with room between them, so nothing overlaps;
+ * a long list scrolls inside its own card. ("On this day" now lives in the Journal.)
  */
 export function Today() {
   const now = new Date();
   return (
-    <PageTransition>
+    <PageTransition fit>
       <PageHeader title="Today" subtitle={`${format(now, 'EEEE, d MMMM')} ☀️`} />
-      <div className="grid gap-5 lg:h-[calc(100dvh-9rem)] lg:grid-rows-[minmax(0,1fr)_auto]">
-        <div className="grid min-h-0 gap-5 md:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
-          <div className="flex min-h-0 flex-col gap-5">
-            <TopPriorities index={0} className="shrink-0" />
-            <Countdowns index={1} className="lg:flex-1" />
-          </div>
-          <TodayTodos index={2} className="lg:h-full" />
-          <div className="flex min-h-0 flex-col gap-5 md:col-span-2 lg:col-span-1">
-            <BrainDump index={3} className="lg:flex-1" />
-            <OnThisDay index={4} className="lg:flex-1" />
-          </div>
+      <PageBody className="-mx-3 px-3 pb-2 pt-4 md:overflow-hidden">
+        <div className="grid gap-x-5 gap-y-7 md:h-full md:grid-cols-2 md:grid-rows-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-cols-3 lg:grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] [&>*]:min-w-0">
+          <TopPriorities index={0} className="md:h-full" />
+          <TodayTodos index={1} className="md:h-full" />
+          <BrainDump index={2} className="md:col-span-2 md:h-full lg:col-span-1" />
+          <Countdowns index={3} className="md:h-full" />
+          <HabitTracker index={4} className="md:h-full lg:col-span-2" />
         </div>
-        <HabitTracker index={5} />
-      </div>
+      </PageBody>
     </PageTransition>
   );
 }

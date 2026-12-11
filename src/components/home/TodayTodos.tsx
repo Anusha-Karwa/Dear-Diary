@@ -40,7 +40,7 @@ export function TodayTodos({ index = 0, className = '' }: { index?: number; clas
   const undone = list.filter((t) => !t.done).length;
 
   return (
-    <TapedCard dense seed="w-todos" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>Today's to-dos <span className="text-xl">📝</span></>}>
+    <TapedCard dense seed="w-todos" index={index} maxTilt={0.7} className={`flex min-h-0 flex-col ${className}`} title={<>Today's to-dos <span className="text-xl">📝</span></>}>
       <AddTodo categories={categories ?? []} />
       {list.length === 0 ? (
         <EmptyState emoji="🌈" title="Nothing on your list">Enjoy the free time, or add something above.</EmptyState>

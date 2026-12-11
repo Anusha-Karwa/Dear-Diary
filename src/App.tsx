@@ -18,6 +18,7 @@ import { StickerDefs } from './components/stickers/StickerImage';
 const named = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, key: K) =>
   lazy(() => load().then((m) => ({ default: m[key] })));
 const TodayPage = named(() => import('./pages/Today'), 'Today');
+const ListsPage = named(() => import('./pages/Lists'), 'ListsPage');
 const JournalPage = named(() => import('./pages/journal/JournalPage'), 'JournalPage');
 const JournalEditor = named(() => import('./pages/journal/JournalEditor'), 'JournalEditor');
 const BucketPage = named(() => import('./pages/bucket/BucketPage'), 'BucketPage');
@@ -39,6 +40,7 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Home />} />
         <Route path="/today" element={<TodayPage />} />
+        <Route path="/lists" element={<ListsPage />} />
         <Route path="/journal" element={<JournalPage />} />
         <Route path="/journal/:id" element={<JournalEditor />} />
         <Route path="/bucket" element={<BucketPage />} />

@@ -23,7 +23,7 @@ export function BrainDump({ index = 0, className = '' }: { index?: number; class
   };
 
   return (
-    <TapedCard dense seed="w-brain" index={index} className={`flex min-h-0 flex-col dot-grid ${className}`} title={<>Brain dump <span className="text-xl">🧠</span></>}>
+    <TapedCard dense seed="w-brain" index={index} maxTilt={0.7} className={`flex min-h-0 flex-col dot-grid ${className}`} title={<>Brain dump <span className="text-xl">🧠</span></>}>
       <form onSubmit={add} className="flex gap-2">
         <input className="input font-sticky text-lg" placeholder="random thought…" value={text} onChange={(e) => setText(e.target.value)} aria-label="New thought" />
         <button className="btn-primary !px-3" disabled={!text.trim()} aria-label="Add thought">+</button>

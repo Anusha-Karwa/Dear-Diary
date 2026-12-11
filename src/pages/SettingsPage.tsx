@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/PageHeader';
-import { PageTransition } from '@/components/PageTransition';
+import { PageBody, PageTransition } from '@/components/PageTransition';
 import { TapedCard } from '@/components/TapedCard';
 import { Toggle } from '@/components/Toggle';
 import { useToast } from '@/components/Toast';
@@ -49,9 +49,10 @@ export function SettingsPage() {
   };
 
   return (
-    <PageTransition>
+    <PageTransition fit>
       <PageHeader title="Settings" subtitle="make it yours ⚙️" />
-      <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+      <PageBody className="-mx-3 px-3 pb-4 pt-4">
+      <div className="grid items-start gap-x-5 gap-y-7 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         <div className="space-y-5">
           <TapedCard dense seed="set-look" title="Look & feel" index={0}>
             <Row title="Animations" hint="Bounces, wiggles, confetti and floaty stickers. Your device's “reduce motion” setting is always respected.">
@@ -132,6 +133,7 @@ export function SettingsPage() {
           </TapedCard>
         </div>
       </div>
+      </PageBody>
     </PageTransition>
   );
 }

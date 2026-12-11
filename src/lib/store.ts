@@ -10,7 +10,7 @@ import { pastelFor } from './random';
 import { addPhotos, resizeImage } from './photos';
 import type { BoardResult, BoardSection, LinkPreview } from './ai';
 import type {
-  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, CycleDayLog, MoodboardItem, MoodboardMeta, Pastel, Period, Person, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo,
+  BrainDumpNote, BucketCategory, BucketItem, CalendarItem, CycleDayLog, MoodboardItem, MoodboardMeta, Pastel, Period, Person, Countdown, DateKey, GratitudeDay, Habit, JournalEntry, PlacedSticker, Priority, Todo, TodoList,
 } from './types';
 
 /** A change to something that may sync to Google. Deletes carry the Google id, since the record is gone. */
@@ -21,6 +21,39 @@ const listeners = new Set<Listener>();
 export const onChange = (fn: Listener) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = (c: Change) => listeners.forEach((fn) => fn(c));
 const emitPerson = (c: Omit<Change, 'table'>) => emit({ table: 'people', ...c });
+
+/* ------------------------- Small to-do lists ------------------------- */
+const LIST_COLORS: Pastel[] = ['blush', 'butter', 'mint', 'lavender', 'baby', 'peach'];
+const LIST_EMOJI = ['📋', '🛒', '✈️', '📚', '🎁', '🏠', '💪', '🎀'];
+export const todoLists = {
+  async add(title = 'New list', emoji?: string) {
+    const last = await db.todoLists.orderBy('order').last();
+    const n = await db.todoLists.count();
+    const l: TodoList = {
+      id: newId(), ...stamp(), title: title.trim() || 'New list', emoji: emoji ?? LIST_EMOJI[n % LIST_EMOJI.length],
+      color: LIST_COLORS[n % LIST_COLORS.length], items: [], order: (last?.order ?? 0) + 1,
+    };
+    await db.todoLists.add(l);
+    return l;
+  },
+  update: (id: string, patch: Partial<TodoList>) => db.todoLists.update(id, { ...patch, updatedAt: Date.now() }),
+  remove: (id: string) => db.todoLists.delete(id),
+  /** change the items of one list in a single read-modify-write */
+  async editItems(id: string, fn: (items: TodoList['items']) => TodoList['items']) {
+    await db.transaction('rw', db.todoLists, async () => {
+      const l = await db.todoLists.get(id);
+      if (l) await db.todoLists.update(id, { items: fn(l.items), updatedAt: Date.now() });
+    });
+  },
+  addItem: (id: string, text: string) =>
+    todoLists.editItems(id, (items) => (text.trim() ? [...items, { id: newId(), text: text.trim(), done: false }] : items)),
+  toggleItem: (id: string, itemId: string) =>
+    todoLists.editItems(id, (items) => items.map((i) => (i.id === itemId ? { ...i, done: !i.done } : i))),
+  renameItem: (id: string, itemId: string, text: string) =>
+    todoLists.editItems(id, (items) => items.map((i) => (i.id === itemId ? { ...i, text } : i))),
+  removeItem: (id: string, itemId: string) => todoLists.editItems(id, (items) => items.filter((i) => i.id !== itemId)),
+  clearDone: (id: string) => todoLists.editItems(id, (items) => items.filter((i) => !i.done)),
+};
 
 /* ------------------------------ To-dos ------------------------------ */
 export const todos = {

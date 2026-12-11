@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { DoodleScatter } from '@/components/Doodles';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
-import { PageTransition } from '@/components/PageTransition';
+import { PageBody, PageTransition } from '@/components/PageTransition';
 import { StickyNote } from '@/components/StickyNote';
 import { burst } from '@/lib/confetti';
 import { db } from '@/lib/db';
@@ -28,15 +28,13 @@ export function PeoplePage() {
   const today = list.filter((u) => u.daysAway === 0);
 
   return (
-    <PageTransition>
-      <div className="relative">
+    <PageTransition fit>
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <DoodleScatter seed="people" count={7} />
         <PageHeader title="People" subtitle="birthdays & anniversaries 🎂"
           right={<motion.button whileTap={{ scale: 0.95 }} className="btn-primary" onClick={() => setEditing('new')}>+ add someone</motion.button>} />
 
-        {today.length > 0 && <TodayBanner items={today} />}
-
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="mb-1 flex shrink-0 flex-wrap items-center gap-3 pb-2">
           <div className="flex flex-wrap rounded-full bg-paper-shade p-1 font-round text-sm" role="tablist" aria-label="Filter">
             {(['all', 'birthday', 'anniversary', 'other'] as Filter[]).map((f) => (
               <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
@@ -49,6 +47,8 @@ export function PeoplePage() {
           <input className="input max-w-[220px]" placeholder="🔍 find someone" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search people" />
         </div>
 
+        <PageBody className="-mx-2 px-2 pb-4 pt-4">
+        {today.length > 0 && <TodayBanner items={today} />}
         {!list.length ? (
           <EmptyState emoji="🎂" title={all?.length ? 'No one matches' : 'No one here yet'}>
             {all?.length ? 'Try another filter.' : 'Add the birthdays you never want to miss ✿'}
@@ -56,6 +56,7 @@ export function PeoplePage() {
         ) : (
           <PeopleTable list={list} onEdit={(p) => setEditing(p)} />
         )}
+        </PageBody>
       </div>
       <PersonForm open={editing !== null} person={editing === 'new' ? undefined : editing ?? undefined} onClose={() => setEditing(null)} />
     </PageTransition>

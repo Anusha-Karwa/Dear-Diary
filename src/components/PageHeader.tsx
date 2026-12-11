@@ -5,7 +5,7 @@ import { Sparkle } from './Doodles';
 /** Big handwritten page title with a scribbled underline and an optional subtitle. */
 export function PageHeader({ title, subtitle, right }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode }) {
   return (
-    <header className="relative mb-4 flex flex-wrap items-end justify-between gap-3">
+    <header className="relative mb-4 flex shrink-0 flex-wrap items-end justify-between gap-3 pr-[7.5rem] md:pr-0">
       <div>
         <motion.h1
           initial={{ opacity: 0, y: -8, rotate: -2 }}

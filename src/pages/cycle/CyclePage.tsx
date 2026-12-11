@@ -6,7 +6,8 @@ import { Link } from 'react-router-dom';
 import { DoodleScatter } from '@/components/Doodles';
 import { MoodPicker } from '@/components/MoodFace';
 import { PageHeader } from '@/components/PageHeader';
-import { PageTransition } from '@/components/PageTransition';
+import { PageBody, PageTransition } from '@/components/PageTransition';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { TapedCard } from '@/components/TapedCard';
 import { Toggle } from '@/components/Toggle';
 import { useToast } from '@/components/Toast';
@@ -29,19 +30,19 @@ export function CyclePage() {
   const locked = !!settings.cycle.pin && !open;
 
   return (
-    <PageTransition>
-      <div className="relative">
+    <PageTransition fit>
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <DoodleScatter seed="cycle" count={6} />
         <PageHeader title="Cycle" subtitle="private · stays on this device 🔒"
           right={settings.cycle.pin && !locked ? <button className="btn-soft" onClick={() => { setUnlocked(false); setOpen(false); }}>🔒 lock</button> : undefined} />
         {locked ? (
-          <TapedCard seed="pin" className="mx-auto max-w-sm py-8" maxTilt={1}>
+          <PageBody><TapedCard seed="pin" className="mx-auto max-w-sm py-8" maxTilt={1}>
             <PinPad title="Enter your PIN" hint="this page is locked 🌸" onComplete={async (pin) => {
               const ok = (await hashPin(pin)) === settings.cycle.pin;
               if (ok) { setUnlocked(true); setOpen(true); }
               return ok;
             }} />
-          </TapedCard>
+          </TapedCard></PageBody>
         ) : <Tracker />}
       </div>
     </PageTransition>
@@ -51,28 +52,49 @@ export function CyclePage() {
 function Tracker() {
   const periods = useLiveQuery(() => db.periods.orderBy('start').toArray(), []);
   const [logDate, setLogDate] = useState<DateKey>(todayKey());
+  const [pane, setPane] = useState<0 | 1 | 2>(0);
+  const wide = useMediaQuery('(min-width: 1280px)');
   if (!periods) return null;
   const s = computeStats(periods);
 
+  const panes = [
+    <TapedCard key="ring" dense seed="cycle-ring" index={0} maxTilt={0.6}>
+      <CycleRing s={s} />
+      <PhaseLegend />
+      {s.phase && <p className="mt-2 text-center font-gaegu text-ink-soft">{PHASES[s.phase].blurb}</p>}
+      <PeriodButtons periods={periods} />
+      <Predictions s={s} />
+    </TapedCard>,
+    <DayLog key="log" date={logDate} setDate={setLogDate} />,
+    <div key="hist" className="space-y-6">
+      <History periods={periods} avgCycle={s.avgCycle} avgPeriod={s.avgPeriod} basedOn={s.cycleLengths.length} />
+      <CycleSettings />
+    </div>,
+  ];
+
+  // big screens: three columns side by side, each moves on its own if it's ever too tall
+  if (wide) {
+    return (
+      <div className="grid min-h-0 flex-1 grid-cols-3 gap-6 [&>*]:min-w-0">
+        {panes.map((p, i) => <PageBody key={i} className="-mx-2 px-2 pb-4 pt-4">{p}</PageBody>)}
+      </div>
+    );
+  }
+  // smaller screens: one part at a time, picked with tabs
+  const labels = ['🌸 Cycle', '📝 Today’s log', '📖 History'];
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
-      <div className="space-y-6">
-        <TapedCard dense seed="cycle-ring" index={0} maxTilt={1}>
-          <CycleRing s={s} />
-          <PhaseLegend />
-          {s.phase && <p className="mt-2 text-center font-gaegu text-ink-soft">{PHASES[s.phase].blurb}</p>}
-          <PeriodButtons periods={periods} />
-          <Predictions s={s} />
-        </TapedCard>
+    <>
+      <div className="mb-1 inline-flex shrink-0 self-start rounded-full bg-paper-shade p-1 font-round text-sm" role="tablist" aria-label="Cycle sections">
+        {labels.map((l, i) => (
+          <button key={l} role="tab" aria-selected={pane === i} onClick={() => setPane(i as 0 | 1 | 2)}
+            className={`relative rounded-full px-3 py-1.5 ${pane === i ? 'text-ink' : 'text-ink-soft'}`}>
+            {pane === i && <motion.span layoutId="cycle-tab" className="absolute inset-0 rounded-full bg-blush shadow-note" />}
+            <span className="relative">{l}</span>
+          </button>
+        ))}
       </div>
-      <div className="space-y-6">
-        <DayLog date={logDate} setDate={setLogDate} />
-      </div>
-      <div className="space-y-6 lg:col-span-2 xl:col-span-1">
-        <History periods={periods} avgCycle={s.avgCycle} avgPeriod={s.avgPeriod} basedOn={s.cycleLengths.length} />
-        <CycleSettings />
-      </div>
-    </div>
+      <PageBody className="-mx-2 px-2 pb-4 pt-4"><div className="mx-auto max-w-lg">{panes[pane]}</div></PageBody>
+    </>
   );
 }
 
@@ -143,7 +165,7 @@ function DayLog({ date, setDate }: { date: DateKey; setDate: (d: DateKey) => voi
   };
 
   return (
-    <TapedCard dense seed="cycle-log" index={2} title={<span className="flex items-center gap-2">
+    <TapedCard dense seed="cycle-log" index={2} maxTilt={0.6} title={<span className="flex items-center gap-2">
       <button className="btn-ghost h-8 w-8 !p-0 text-xl" onClick={() => shift(-1)} aria-label="Previous day">‹</button>
       <span>{isToday ? 'How’s today?' : format(fromKey(date), 'EEE d MMM')}</span>
       <button className="btn-ghost h-8 w-8 !p-0 text-xl disabled:opacity-30" onClick={() => shift(1)} disabled={isToday} aria-label="Next day">›</button>
@@ -184,13 +206,13 @@ function History({ periods, avgCycle, avgPeriod, basedOn }: { periods: Period[];
   const [editing, setEditing] = useState<string | null>(null);
   const desc = [...periods].sort((a, b) => b.start.localeCompare(a.start));
   return (
-    <TapedCard dense seed="cycle-hist" index={3} title={<>History <span className="text-xl">📖</span></>}>
+    <TapedCard dense seed="cycle-hist" index={3} maxTilt={0.6} title={<>History <span className="text-xl">📖</span></>}>
       <div className="mb-4 grid grid-cols-2 gap-3 text-center">
         <div className="rounded-2xl bg-blush/50 py-2"><p className="font-hand text-4xl leading-none">{avgCycle}</p><p className="text-xs text-ink-soft">avg cycle (days){basedOn ? '' : ' · default'}</p></div>
         <div className="rounded-2xl bg-lavender/60 py-2"><p className="font-hand text-4xl leading-none">{avgPeriod}</p><p className="text-xs text-ink-soft">avg period (days)</p></div>
       </div>
       {!desc.length ? <p className="font-gaegu text-ink-soft">nothing logged yet ✿</p> : (
-        <ul className="max-h-[260px] space-y-2 overflow-y-auto">
+        <ul className="space-y-2">
           <AnimatePresence initial={false}>
             {desc.map((p, i) => {
               const prev = desc[i + 1];
@@ -228,7 +250,7 @@ function CycleSettings() {
   const settings = useSettings();
   const toast = useToast();
   return (
-    <TapedCard dense seed="cycle-set" index={4} title={<>Privacy & nudges <span className="text-xl">🔒</span></>}>
+    <TapedCard dense seed="cycle-set" index={4} maxTilt={0.6} title={<>Privacy & nudges <span className="text-xl">🔒</span></>}>
       <p className="mb-3 text-sm text-ink-soft">Cycle data stays only on this device. It never syncs to Google Calendar or anywhere else.</p>
       <div className="space-y-3">
         <label className="flex items-center justify-between gap-3">

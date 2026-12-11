@@ -24,7 +24,7 @@ export function TopPriorities({ index = 0, className = '' }: { index?: number; c
   const doneCount = items.filter((i) => i.text && i.done).length;
 
   return (
-    <TapedCard dense seed="w-priorities" index={index} className={`flex min-h-0 flex-col ${className}`} title={<>Top 3 today <span className="text-xl">⭐</span></>}>
+    <TapedCard dense seed="w-priorities" index={index} maxTilt={0.7} className={`flex min-h-0 flex-col ${className}`} title={<>Top 3 today <span className="text-xl">⭐</span></>}>
       <ol className="ruled space-y-0">
         {items.map((it, i) => <PriorityLine key={`${today}-${i}`} i={i} text={it.text} done={it.done} date={today} />)}
       </ol>

@@ -7,7 +7,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { DoodleScatter } from '@/components/Doodles';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
-import { PageTransition } from '@/components/PageTransition';
+import { PageBody, PageTransition } from '@/components/PageTransition';
 import { PhotoStrip } from '@/components/PhotoStrip';
 import { Polaroid } from '@/components/Polaroid';
 import { TapedCard } from '@/components/TapedCard';
@@ -39,14 +39,14 @@ export function BucketPage() {
   const count = (f: Filter) => (items ?? []).filter((i) => f === 'all' || i.status === f).length;
 
   return (
-    <PageTransition>
-      <div className="relative">
+    <PageTransition fit>
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <DoodleScatter seed="bucket" count={7} />
         <PageHeader title="Bucket List" subtitle="dreams for 2027 🌈"
           right={<motion.button whileTap={{ scale: 0.95 }} className="btn-primary" onClick={() => setEditing('new')}>+ new dream</motion.button>} />
 
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <div className="flex rounded-full bg-paper-shade p-1 font-round" role="tablist" aria-label="Filter dreams">
+        <div className="mb-1 flex shrink-0 items-center gap-3 overflow-x-auto pb-2 md:flex-wrap">
+          <div className="flex shrink-0 rounded-full bg-paper-shade p-1 font-round text-sm sm:text-base" role="tablist" aria-label="Filter dreams">
             {(['all', 'dreaming', 'done'] as Filter[]).map((f) => (
               <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
                 className={`relative rounded-full px-4 py-1.5 capitalize ${filter === f ? 'text-ink' : 'text-ink-soft'}`}>
@@ -55,16 +55,17 @@ export function BucketPage() {
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex shrink-0 gap-1.5 md:flex-wrap">
             {BUCKET_CATEGORIES.map((c) => (
               <button key={c.id} onClick={() => setCat(cat === c.id ? null : c.id)} aria-pressed={cat === c.id}
-                className={`chip text-sm ${PASTEL_BG[c.color]} ${cat && cat !== c.id ? 'opacity-40' : ''} ${cat === c.id ? 'ring-2 ring-ink/40' : ''}`}>
+                className={`chip shrink-0 whitespace-nowrap text-sm ${PASTEL_BG[c.color]} ${cat && cat !== c.id ? 'opacity-40' : ''} ${cat === c.id ? 'ring-2 ring-ink/40' : ''}`}>
                 {c.emoji} {c.id}
               </button>
             ))}
           </div>
         </div>
 
+        <PageBody className="-mx-3 px-3 pb-4 pt-5">
         {!list.length ? (
           <EmptyState emoji="🌈" title={items?.length ? 'Nothing here with these filters' : 'No dreams yet'}>
             {items?.length ? 'Try another filter.' : 'What do you want 2027 to hold? Add your first dream ✿'}
@@ -78,6 +79,7 @@ export function BucketPage() {
             </AnimatePresence>
           </div>
         )}
+        </PageBody>
       </div>
 
       <BucketForm open={editing !== null} item={editing === 'new' ? undefined : editing ?? undefined} onClose={() => setEditing(null)} />

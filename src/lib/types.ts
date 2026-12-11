@@ -127,6 +127,19 @@ export interface PageDecor {
   updatedAt: number;
 }
 
+/** One small to-do list on the Lists page */
+export interface TodoList {
+  id: string;
+  title: string;
+  emoji: string;
+  color: Pastel;
+  items: { id: string; text: string; done: boolean }[];
+  order: number;
+  createdAt: number;
+  updatedAt: number;
+  sample?: boolean;
+}
+
 /** Day-panel stickers on the calendar */
 export interface DayDecor {
   date: DateKey;
