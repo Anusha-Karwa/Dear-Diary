@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import type { DayItem } from '@/lib/calendar';
-import { pastelFor, tiltFor, PASTEL_BG } from '@/lib/random';
+import { pastelFor, tiltFor, PASTEL_BRIGHT } from '@/lib/random';
 import { WashiTape } from '../WashiTape';
 
 /** Set while a chip is being dragged, so the drop doesn't also count as a click on the day. */
@@ -46,10 +46,10 @@ export function CalendarChip({ item, size = 'tiny', onMove }: Props) {
         setTimeout(() => { dragState.justDragged = false; }, 50);
       }}
       title={draggable ? `${item.title} (drag to another day to move it)` : item.title}
-      className={`relative ${PASTEL_BG[color]} shadow-[1px_1.5px_0_rgba(91,75,90,0.12)] font-sticky text-ink ${
+      className={`relative border-l-[3px] ${PASTEL_BRIGHT[color]} shadow-[0_1px_2px_rgba(91,75,90,0.15)] font-round font-medium text-[#3D2C3C] ${
         draggable ? 'cursor-grab touch-none' : ''
       } ${item.done ? 'opacity-60 line-through' : ''} ${
-        size === 'tiny' ? 'mt-1 rounded-[2px] px-[3px] py-px text-[10px] leading-tight sm:text-[12px]' : 'mt-2 rounded-[3px] px-2 py-1 text-sm'
+        size === 'tiny' ? 'mt-1 rounded-md px-1 py-[2px] text-[10px] leading-tight sm:px-1.5 sm:text-[12px]' : 'mt-2 rounded-lg px-2 py-1 text-sm'
       }`}
     >
       <WashiTape seed={item.key} width={size === 'tiny' ? 16 : 26} height={size === 'tiny' ? 6 : 9} className="-top-[3px] left-1/2 -translate-x-1/2" />

@@ -135,11 +135,7 @@ export const brainDump = {
   async toJournal(id: string) {
     const n = await db.brainDump.get(id);
     if (!n) return;
-    const today = todayKey();
-    const para = `<p>${escapeHtml(n.text)}</p>`;
-    const existing = await db.journal.where('date').equals(today).first();
-    if (existing) await db.journal.update(existing.id, { html: existing.html + para, updatedAt: Date.now() });
-    else await db.journal.add({ id: newId(), ...stamp(), date: today, html: para, photoIds: [], stickers: [] });
+    await journal.appendToDay(todayKey(), n.text);
     await db.brainDump.delete(id);
   },
   async toBucket(id: string) {
@@ -165,6 +161,18 @@ export function escapeHtml(s: string) {
 /* ------------------------------ Journal ------------------------------ */
 
 export const journal = {
+  /** Add a paragraph to that day's journal page (creating the page if needed). Returns the entry id. */
+  async appendToDay(date: DateKey, text: string): Promise<string> {
+    const para = `<p>${escapeHtml(text)}</p>`;
+    const existing = await db.journal.where('date').equals(date).first();
+    if (existing) {
+      await db.journal.update(existing.id, { html: existing.html + para, updatedAt: Date.now() });
+      return existing.id;
+    }
+    const e: JournalEntry = { id: newId(), ...stamp(), date, html: para, photoIds: [], stickers: [] };
+    await db.journal.add(e);
+    return e.id;
+  },
   async create(date: DateKey = todayKey()) {
     const e: JournalEntry = { id: newId(), ...stamp(), date, html: '', photoIds: [], stickers: [] };
     await db.journal.add(e);

@@ -12,7 +12,7 @@ export const VOICE_TYPES: Record<VoiceType, { emoji: string; label: string; uses
   reminder: { emoji: '📌', label: 'Reminder', usesDate: true, usesTime: true },
   event: { emoji: '🗓️', label: 'Event', usesDate: true, usesTime: true },
   todo: { emoji: '☑️', label: 'To-do', usesDate: true, usesTime: false },
-  note: { emoji: '📝', label: 'Note', usesDate: true, usesTime: false },
+  note: { emoji: '📔', label: 'Journal note', usesDate: true, usesTime: false },
   braindump: { emoji: '🧠', label: 'Brain dump', usesDate: false, usesTime: false },
   gratitude: { emoji: '🫙', label: 'Gratitude', usesDate: false, usesTime: false },
   person: { emoji: '🎂', label: 'Birthday / anniversary', usesDate: true, usesTime: false },

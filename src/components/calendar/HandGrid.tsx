@@ -25,7 +25,7 @@ export function HandGrid({ rows, cols = 7, seed }: { rows: number; cols?: number
   return (
     <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${paths.W} ${paths.H}`} preserveAspectRatio="none">
       {paths.out.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#E3D3BE" strokeWidth={1.6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path key={i} d={d} fill="none" stroke="#F1D5DE" strokeWidth={1.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       ))}
     </svg>
   );

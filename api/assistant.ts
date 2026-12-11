@@ -61,7 +61,7 @@ Action types:
 - reminder: "remind me…", timers, alarms. Needs date + time (default 09:00). "set a timer for 10 minutes" = now + 10 min.
 - event: meetings, appointments, parties, plans with a time or place.
 - todo: tasks ("I need to…", "add a task…"). date = when it's due (today if they say today/none given but it's clearly for today; otherwise null).
-- note: "note that…", "write down…" (a note pinned to a date; today if none).
+- note: "write a note…", "note that…", "write down…", "add to my journal…", "dear diary…": text for their JOURNAL page that day (today if none). title = the words to write (cleaned of the instruction, first letter capitalised), keep their wording; put any extra sentences in notes.
 - braindump: random thoughts / ideas with no date.
 - gratitude: "I'm grateful for…" (title = only the thing they're grateful for).
 - person: birthdays and anniversaries. title = ONLY the person's name, capitalised, without "my" ("my dad" → "Dad", "Riya's" → "Riya", "mom and dad" → "Mom & Dad"). date = the next occurrence. birthYear only if a birth/wedding year is said.

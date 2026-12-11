@@ -6,6 +6,7 @@ import { NAV } from '@/lib/nav';
 import { PASTEL_BG } from '@/lib/random';
 import { Heart, Star } from './Doodles';
 import { MicButton } from './MicButton';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 /** Is this nav item the current page? ("/" only matches exactly) */
 const isActive = (to: string, path: string) => (to === '/' ? path === '/' : path.startsWith(to));
@@ -19,6 +20,8 @@ const isActive = (to: string, path: string) => (to === '/' ? path === '/' : path
  */
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  // one mic at a time: in the sidebar on bigger screens, in the tab bar on phones
+  const desktop = useMediaQuery('(min-width: 768px)');
 
   return (
     <div className="min-h-dvh overflow-x-clip md:flex">
@@ -49,7 +52,8 @@ export function Layout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto flex items-center gap-1.5 px-2 pb-20 font-gaegu text-sm text-ink-soft">
+        <div className="mt-4 px-0.5">{desktop && <MicButton variant="sidebar" />}</div>
+        <div className="mt-auto flex items-center gap-1.5 px-2 font-gaegu text-sm text-ink-soft">
           <Star size={14} /> one day at a time
         </div>
       </aside>
@@ -70,7 +74,7 @@ export function Layout({ children }: { children: ReactNode }) {
             const active = isActive(n.to, pathname);
             return (
               <Fragment key={n.to}>
-              {i === 3 && <li aria-hidden className="pointer-events-none" />}
+              {i === 3 && <li>{!desktop && <MicButton variant="tab" />}</li>}
               <li>
                 <NavLink to={n.to} className="flex flex-col items-center gap-0.5 py-2" aria-label={n.label}>
                   <motion.span
@@ -88,7 +92,6 @@ export function Layout({ children }: { children: ReactNode }) {
         </ul>
       </nav>
 
-      <MicButton />
     </div>
   );
 }

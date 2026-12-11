@@ -61,3 +61,13 @@ export const PASTEL_BG: Record<Pastel, string> = {
   baby: 'bg-baby',
   peach: 'bg-peach',
 };
+
+/** Brighter, more saturated chip colours for the white calendar */
+export const PASTEL_BRIGHT: Record<Pastel, string> = {
+  blush: 'bg-[#FFC6D1] border-[#F59AAD]',
+  lavender: 'bg-[#DCD3FF] border-[#B3A4F5]',
+  mint: 'bg-[#BDF2D3] border-[#7FD9A6]',
+  butter: 'bg-[#FFEA8F] border-[#F2CF4A]',
+  baby: 'bg-[#C4E4FF] border-[#8CC4F5]',
+  peach: 'bg-[#FFD3B3] border-[#F7AE78]',
+};

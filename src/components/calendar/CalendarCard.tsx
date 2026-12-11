@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { addMonths, addWeeks, endOfWeek, format, startOfWeek } from 'date-fns';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { dragState } from './CalendarChip';
 import { pull } from '@/lib/google';
 import { SyncBadge } from '../SyncBadge';
 import { useDayMap } from '@/hooks/useDayMap';
@@ -10,7 +11,7 @@ import { monthGridDays, defaultMonth, WEEK_OPTS } from '@/lib/calendar';
 import { fromKey, toKey } from '@/lib/dates';
 import { todos } from '@/lib/store';
 import type { DateKey } from '@/lib/types';
-import { Heart, Star } from '../Doodles';
+import { Heart } from '../Doodles';
 import { useToast } from '../Toast';
 import { WashiTape } from '../WashiTape';
 import { DayPanel } from './DayPanel';
@@ -33,6 +34,7 @@ export function CalendarCard() {
   const [cursor, setCursor] = useState<Date>(() => defaultMonth());
   const [dir, setDir] = useState(1);
   const [openDay, setOpenDay] = useState<DateKey | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const toast = useToast();
 
   const [start, end] = useMemo(() => {
@@ -88,7 +90,7 @@ export function CalendarCard() {
     <section
       aria-label="Calendar"
       // height = the whole screen minus page padding (and, on phones, the title line + tab bar + home-indicator area)
-      className="paper-card relative flex h-[calc(100dvh-8.6rem-env(safe-area-inset-bottom))] min-h-[340px] flex-col px-2 pb-2 pt-6 sm:px-4 sm:pb-3 md:h-[calc(100dvh-2.5rem)] md:min-h-[520px]"
+      className="relative flex h-[calc(100dvh-8.6rem-env(safe-area-inset-bottom))] min-h-[340px] flex-col rounded-[22px] border border-[#F6D9E1] bg-white px-2 pb-2 pt-5 shadow-[0_8px_30px_-12px_rgba(240,86,122,0.35)] sm:px-4 sm:pb-3 md:h-[calc(100dvh-2.5rem)] md:min-h-[520px]"
     >
       <WashiTape seed="cal-tape-l" pattern="gingham" color="blush" rotate={-32} width={84} className="-left-5 -top-1" />
       <WashiTape seed="cal-tape-r" pattern="striped" color="lavender" rotate={30} width={84} className="-right-5 -top-1" />
@@ -102,33 +104,45 @@ export function CalendarCard() {
               initial={{ y: -10, opacity: 0, rotate: -3 }}
               animate={{ y: 0, opacity: 1, rotate: -1.5 }}
               exit={{ y: 10, opacity: 0 }}
-              className="text-4xl leading-none sm:text-5xl"
+              className="text-4xl leading-none text-[#E0507A] sm:text-5xl"
             >
               {title}
             </motion.h2>
           </AnimatePresence>
-          <span className="font-gaegu text-xl text-ink-soft">{format(cursor, 'yyyy')}</span>
-          <Star size={18} className="ml-1 self-start" />
+          <span className="font-round text-lg font-semibold text-[#9C8BE0]">{format(cursor, 'yyyy')}</span>
           <span className="ml-2 self-center"><SyncBadge /></span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="mr-1 flex rounded-full bg-paper-shade p-0.5 font-round text-sm" role="tablist" aria-label="Calendar view">
+          <div className="mr-1 flex rounded-full bg-[#F4F0FF] p-0.5 font-round text-sm" role="tablist" aria-label="Calendar view">
             {(['month', 'week'] as View[]).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} onClick={() => switchView(v)}
                 className={`relative rounded-full px-3 py-1 capitalize ${view === v ? 'text-ink' : 'text-ink-soft'}`}>
-                {view === v && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-blush shadow-note" />}
+                {view === v && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-[#FFC6D1] shadow-note" />}
                 <span className="relative">{v}</span>
               </button>
             ))}
           </div>
-          <button className="btn-ghost h-9 w-9 !p-0 text-xl" onClick={() => go(-1)} aria-label={`Previous ${view}`}>‹</button>
-          <button className="btn-soft !px-3 !py-1 text-sm" onClick={goToday}>Today</button>
-          <button className="btn-ghost h-9 w-9 !p-0 text-xl" onClick={() => go(1)} aria-label={`Next ${view}`}>›</button>
+          <button className="grid h-9 w-9 place-items-center rounded-full bg-[#F4F0FF] text-xl text-[#7A6BC9]" onClick={() => go(-1)} aria-label={`Previous ${view}`}>‹</button>
+          <button className="rounded-full bg-[#F4F0FF] px-3 py-1.5 font-round text-sm font-semibold text-[#7A6BC9]" onClick={goToday}>Today</button>
+          <button className="grid h-9 w-9 place-items-center rounded-full bg-[#F4F0FF] text-xl text-[#7A6BC9]" onClick={() => go(1)} aria-label={`Next ${view}`}>›</button>
+          <button className="ml-0.5 whitespace-nowrap rounded-full bg-[#F0567A] px-2.5 py-1.5 font-round text-sm font-semibold text-white sm:ml-1 sm:px-3 shadow-[0_3px_10px_-2px_rgba(240,86,122,0.6)]"
+            onClick={() => setOpenDay(toKey(new Date()))} aria-label="Add something for today">+ Add</button>
         </div>
       </div>
 
       {/* ---- the page, flipping between months/weeks ---- */}
-      <div className="min-h-0 flex-1" style={{ perspective: 1400 }}>
+      <div
+        className="min-h-0 flex-1"
+        style={{ perspective: 1400, touchAction: 'pan-y' }}
+        // swipe left/right on phones to change month/week (not while dragging a to-do)
+        onPointerDown={(e) => { if (e.pointerType !== 'mouse') swipe.current = { x: e.clientX, y: e.clientY }; }}
+        onPointerUp={(e) => {
+          const s0 = swipe.current; swipe.current = null;
+          if (!s0 || dragState.justDragged) return;
+          const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+          if (Math.abs(dx) > 60 && Math.abs(dy) < 50) go(dx < 0 ? 1 : -1);
+        }}
+      >
         <AnimatePresence mode="wait" custom={dir} initial={false}>
           <motion.div
             key={pageKey}

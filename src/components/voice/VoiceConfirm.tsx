@@ -50,12 +50,14 @@ export function VoiceConfirm({ result, onClose }: { result: Understood | null; o
     const failed: VoiceCommand[] = [];
     const failMsgs: Record<number, string> = {};
     let goTo: string | undefined;
+    let view: string | undefined;
     const messages: string[] = [];
     for (const c of cmds) {
       try {
         const r = await saveCommand(c);
         messages.push(r.message);
         goTo = r.navigateTo ?? goTo;
+        view = r.view ?? view;
       } catch (err) {
         failMsgs[failed.length] = (err as Error).message;
         failed.push(c);
@@ -64,7 +66,8 @@ export function VoiceConfirm({ result, onClose }: { result: Understood | null; o
     setSaving(false);
     if (messages.length) {
       burst(e.currentTarget as HTMLElement);
-      toast(messages.length === 1 ? messages[0] : `${messages.length} things saved ✿`);
+      const where = view;
+      toast(messages.length === 1 ? messages[0] : `${messages.length} things saved ✿`, where && !goTo ? { label: 'View ›', onClick: () => navigate(where) } : undefined);
     }
     if (cmds.some((c) => c.type === 'reminder') && !settings.notifications.enabled && messages.length) {
       toast('Want a ping when it’s time?', {
