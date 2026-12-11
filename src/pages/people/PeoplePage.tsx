@@ -7,7 +7,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
 import { PageTransition } from '@/components/PageTransition';
 import { StickyNote } from '@/components/StickyNote';
-import { TapedCard } from '@/components/TapedCard';
 import { burst } from '@/lib/confetti';
 import { db } from '@/lib/db';
 import { daysAwayLabel, milestone, OCCASION, upcoming, type Upcoming } from '@/lib/people';
@@ -55,12 +54,7 @@ export function PeoplePage() {
             {all?.length ? 'Try another filter.' : 'Add the birthdays you never want to miss ✿'}
           </EmptyState>
         ) : (
-          <>
-            <h2 className="mb-4 text-3xl">upcoming ✿</h2>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-              <AnimatePresence>{list.map((u, i) => <PersonCard key={u.person.id} u={u} index={i} onEdit={() => setEditing(u.person)} />)}</AnimatePresence>
-            </div>
-          </>
+          <PeopleTable list={list} onEdit={(p) => setEditing(p)} />
         )}
       </div>
       <PersonForm open={editing !== null} person={editing === 'new' ? undefined : editing ?? undefined} onClose={() => setEditing(null)} />
@@ -83,7 +77,34 @@ function TodayBanner({ items }: { items: Upcoming[] }) {
   );
 }
 
-function PersonCard({ u, index, onEdit }: { u: Upcoming; index: number; onEdit: () => void }) {
+/** Everyone in one easy-to-read table, soonest first */
+function PeopleTable({ list, onEdit }: { list: Upcoming[]; onEdit: (p: Person) => void }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-[#F1E4EA] bg-white shadow-paper">
+      <table className="w-full min-w-[820px] border-collapse text-left">
+        <thead className="sticky top-0 z-10 bg-[#FFF3F6] font-round text-xs font-semibold uppercase tracking-wide text-[#B5476A]">
+          <tr>
+            <th className="py-3 pl-4 pr-2">Name</th>
+            <th className="px-2 py-3">Occasion</th>
+            <th className="px-2 py-3">Date</th>
+            <th className="px-2 py-3">Turning / years</th>
+            <th className="px-2 py-3">When</th>
+            <th className="px-2 py-3">Gift ideas 🎁</th>
+            <th className="px-2 py-3">Reminder</th>
+            <th className="py-3 pl-2 pr-4 text-right"><span className="sr-only">Edit</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <AnimatePresence initial={false}>
+            {list.map((u, i) => <PersonRow key={u.person.id} u={u} zebra={i % 2 === 1} onEdit={() => onEdit(u.person)} />)}
+          </AnimatePresence>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PersonRow({ u, zebra, onEdit }: { u: Upcoming; zebra: boolean; onEdit: () => void }) {
   const { person } = u;
   const o = OCCASION[person.type];
   const [gift, setGift] = useState('');
@@ -93,45 +114,48 @@ function PersonCard({ u, index, onEdit }: { u: Upcoming; index: number; onEdit: 
     await store.update(person.id, { giftIdeas: [...person.giftIdeas, gift.trim()] });
     setGift('');
   };
+  const today = u.daysAway === 0;
   const soon = u.daysAway <= 7;
-
   return (
-    <motion.div layout exit={{ opacity: 0, scale: 0.9 }}>
-      <TapedCard seed={person.id} index={Math.min(index, 6)} className={`h-full ${u.daysAway === 0 ? 'bg-butter/50' : ''}`}>
-        <div className="flex items-start gap-3">
-          <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-blob text-3xl shadow-note ${PASTEL_BG[o.color]}`}>{o.emoji}</div>
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate font-hand text-3xl leading-tight">{person.name}</h3>
-            <p className="font-round text-sm">
-              {format(u.date, 'EEE d MMMM')}
-              {milestone(u) && <span className="text-ink-soft"> · {milestone(u)}</span>}
-            </p>
-            <span className={`chip mt-1 !py-0.5 text-xs ${soon ? 'bg-blush' : 'bg-paper-shade'}`}>{daysAwayLabel(u.daysAway)}</span>
+    <motion.tr layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className={`border-t border-[#F6EAF0] align-middle font-round text-sm ${today ? 'bg-[#FFF6D6]' : zebra ? 'bg-[#FCFAFE]' : ''}`}>
+      <td className="py-2.5 pl-4 pr-2">
+        <div className="flex items-center gap-2.5">
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg ${PASTEL_BG[o.color]}`}>{o.emoji}</span>
+          <div className="min-w-0">
+            <p className="truncate text-base font-semibold text-[#3D2C3C]">{person.name}</p>
+            {person.notes && <p className="max-w-[180px] truncate text-xs text-ink-soft" title={person.notes}>{person.notes}</p>}
           </div>
-          <button onClick={onEdit} className="grid h-8 w-8 place-items-center rounded-full text-ink-soft hover:bg-ink/5" aria-label={`Edit ${person.name}`}>✎</button>
         </div>
-        {person.notes && <p className="mt-3 font-sticky text-lg leading-snug">{person.notes}</p>}
-        <div className="mt-3">
-          <p className="font-gaegu text-ink-soft">gift ideas 🎁</p>
-          <ul className="mt-1 flex flex-wrap gap-1.5">
-            {person.giftIdeas.map((g, i) => (
-              <li key={g + i} className="chip bg-mint/70 text-sm">
-                {g}
-                <button aria-label={`Remove gift idea ${g}`} className="ml-0.5 text-ink-soft"
-                  onClick={() => store.update(person.id, { giftIdeas: person.giftIdeas.filter((_, j) => j !== i) })}>×</button>
-              </li>
-            ))}
-          </ul>
-          <form onSubmit={addGift} className="mt-2 flex gap-1.5">
-            <input className="input !py-1 text-sm" placeholder="+ gift idea" value={gift} onChange={(e) => setGift(e.target.value)} aria-label={`New gift idea for ${person.name}`} />
-            {gift && <button className="btn-soft !px-3 !py-1 text-sm">add</button>}
+      </td>
+      <td className="px-2 py-2.5 text-ink-soft">{o.label}</td>
+      <td className="whitespace-nowrap px-2 py-2.5 font-semibold text-[#3D2C3C]">{format(u.date, 'd MMMM')}<span className="block text-xs font-normal text-ink-soft">{format(u.date, 'EEEE')}</span></td>
+      <td className="px-2 py-2.5">{milestone(u) ?? <span className="text-ink-faint">-</span>}</td>
+      <td className="whitespace-nowrap px-2 py-2.5">
+        <span className={`chip !py-0.5 text-xs font-semibold ${today ? 'bg-[#F0567A] text-white' : soon ? 'bg-[#FFC6D1]' : 'bg-paper-shade'}`}>{daysAwayLabel(u.daysAway)}</span>
+      </td>
+      <td className="px-2 py-2.5">
+        <div className="flex max-w-[260px] flex-wrap items-center gap-1">
+          {person.giftIdeas.map((g, i) => (
+            <span key={g + i} className="chip !px-2 !py-0.5 bg-mint/80 text-xs">
+              {g}
+              <button aria-label={`Remove gift idea ${g}`} className="ml-0.5 text-ink-soft"
+                onClick={() => store.update(person.id, { giftIdeas: person.giftIdeas.filter((_, j) => j !== i) })}>×</button>
+            </span>
+          ))}
+          <form onSubmit={addGift} className="flex">
+            <input className="w-24 rounded-full border border-dashed border-ink/20 bg-white px-2 py-0.5 text-xs outline-none focus:border-lavender-deep"
+              placeholder="+ idea" value={gift} onChange={(e) => setGift(e.target.value)} aria-label={`New gift idea for ${person.name}`} />
           </form>
         </div>
-        <p className="mt-3 flex flex-wrap gap-2 font-gaegu text-sm text-ink-soft">
-          <span>🔔 {person.headsUpDays === 0 ? 'on the day' : `${person.headsUpDays} day${person.headsUpDays === 1 ? '' : 's'} before + on the day`}</span>
-          {person.syncToGoogle && <span>📅 {person.googleEventId ? 'in Google Calendar' : 'syncs to Google'}</span>}
-        </p>
-      </TapedCard>
-    </motion.div>
+      </td>
+      <td className="whitespace-nowrap px-2 py-2.5 text-xs text-ink-soft">
+        🔔 {person.headsUpDays === 0 ? 'on the day' : `${person.headsUpDays}d before + day`}
+        {person.syncToGoogle && <span className="block">📅 Google</span>}
+      </td>
+      <td className="py-2.5 pl-2 pr-4 text-right">
+        <button onClick={onEdit} className="rounded-full px-2 py-1 text-ink-soft hover:bg-ink/5" aria-label={`Edit ${person.name}`}>✎</button>
+      </td>
+    </motion.tr>
   );
 }

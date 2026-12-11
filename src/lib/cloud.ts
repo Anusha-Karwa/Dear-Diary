@@ -15,7 +15,7 @@ import { db } from './db';
 
 export const SYNCED = [
   'calendarItems', 'todos', 'priorities', 'habits', 'habitLogs', 'brainDump', 'countdowns', 'journal',
-  'gratitude', 'dayDecor', 'photos', 'customStickers', 'bucket', 'moodboardItems', 'moodboardMeta', 'people',
+  'gratitude', 'dayDecor', 'photos', 'customStickers', 'bucket', 'moodboardItems', 'moodboardMeta', 'people', 'pageDecor',
 ] as const;
 const BLOB_TABLES = new Set(['photos', 'customStickers']);
 const PASS_KEY = 'planner-cloud-key';

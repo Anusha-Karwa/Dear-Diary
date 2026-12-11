@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
+import { PageDecorLayer, pageKeyOf, usePageDecor } from './decor/PageDecor';
+import { StickerDrawer } from './stickers/StickerDrawer';
 import { NavLink, useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { NAV } from '@/lib/nav';
@@ -19,7 +21,14 @@ const isActive = (to: string, path: string) => (to === '/' ? path === '/' : path
  * so it never covers the calendar.
  */
 export function Layout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // stickers + sticky notes for whichever page is open (journal pages and gratitude have their own)
+  const pageKey = pageKeyOf(pathname, search);
+  const decor = usePageDecor(pageKey);
+  const ownStickers = /^\/journal\/.+/.test(pathname) || pageKey === '/journal?tab=gratitude';
+  const [drawer, setDrawer] = useState(false);
+  const [newNote, setNewNote] = useState<string>();
+  const addNote = () => setNewNote(decor.addNote());
   // one mic at a time: in the sidebar on bigger screens, in the tab bar on phones
   const desktop = useMediaQuery('(min-width: 768px)');
 
@@ -53,6 +62,12 @@ export function Layout({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-4 px-0.5">{desktop && <MicButton variant="sidebar" />}</div>
+        {!ownStickers && (
+          <div className="mt-2 grid grid-cols-2 gap-1.5 px-0.5 font-round text-sm font-semibold">
+            <button onClick={() => setDrawer((d) => !d)} aria-pressed={drawer} className={`rounded-xl border-2 px-2 py-1.5 ${drawer ? 'border-[#F2CF4A] bg-[#FFEA8F]' : 'border-[#F7E3A1] bg-[#FFF8D6]'} text-[#7A5B12]`}>✿ Stickers</button>
+            <button onClick={addNote} className="rounded-xl border-2 border-[#F7C4D0] bg-[#FFEAF0] px-2 py-1.5 text-[#B5476A]">📝 Note</button>
+          </div>
+        )}
         <div className="mt-auto flex items-center gap-1.5 px-2 font-gaegu text-sm text-ink-soft">
           <Star size={14} /> one day at a time
         </div>
@@ -63,6 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1 md:h-dvh md:overflow-y-auto md:overscroll-contain">
         <main className={`relative mx-auto w-full min-w-0 px-3 pb-28 pt-3 sm:px-6 md:px-6 md:pb-6 md:pt-5 ${pathname === '/' ? 'max-w-none' : 'max-w-[1400px] lg:px-8'}`}>
           {children}
+          <PageDecorLayer key={pageKey} ref={decor.layerRef} items={decor.items} onChange={decor.save} focusId={newNote} />
         </main>
       </div>
 
@@ -95,6 +111,14 @@ export function Layout({ children }: { children: ReactNode }) {
         </ul>
       </nav>
 
+      {/* phones: sticker + note buttons in the top-right corner */}
+      {!desktop && !ownStickers && (
+        <div className="fixed right-2 top-2 z-40 flex gap-1.5">
+          <button onClick={() => setDrawer((d) => !d)} aria-label="Add a sticker" className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#F2CF4A] bg-[#FFF8D6] text-lg shadow-note">✿</button>
+          <button onClick={addNote} aria-label="Add a sticky note" className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#F7C4D0] bg-[#FFEAF0] text-lg shadow-note">📝</button>
+        </div>
+      )}
+      <StickerDrawer open={drawer && !ownStickers} onClose={() => setDrawer(false)} onAdd={decor.addSticker} />
     </div>
   );
 }

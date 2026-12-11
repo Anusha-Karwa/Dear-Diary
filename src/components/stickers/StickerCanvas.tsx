@@ -73,7 +73,7 @@ export const StickerCanvas = forwardRef<HTMLDivElement, CanvasProps>(function St
   );
 });
 
-function PlacedStickerView({ sticker, selected, onSelect, onCommit, onDelete }: {
+export function PlacedStickerView({ sticker, selected, onSelect, onCommit, onDelete }: {
   sticker: PlacedSticker; selected: boolean; onSelect: () => void;
   onCommit: (p: Partial<PlacedSticker>) => void; onDelete: () => void;
 }) {

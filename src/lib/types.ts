@@ -108,6 +108,25 @@ export interface GratitudeDay {
   sample?: boolean;
 }
 
+/** Something placed on top of any page: a sticker or a sticky note. Position in % of the page. */
+export interface PageItem {
+  id: string;
+  kind: 'sticker' | 'note';
+  stickerId?: string;
+  text?: string;
+  color?: Pastel;
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+}
+export interface PageDecor {
+  /** which page: its path, e.g. "/", "/today", "/bucket/abc" */
+  page: string;
+  items: PageItem[];
+  updatedAt: number;
+}
+
 /** Day-panel stickers on the calendar */
 export interface DayDecor {
   date: DateKey;

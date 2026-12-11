@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type {
   BrainDumpNote, BucketItem, CalendarItem, Countdown, CustomSticker, CycleDayLog,
   DailyPriorities, DayDecor, GratitudeDay, Habit, HabitLog, JournalEntry, MoodboardItem,
-  MoodboardMeta, Period, Person, Photo, Settings, Todo,
+  MoodboardMeta, PageDecor, Period, Person, Photo, Settings, Todo,
 } from './types';
 
 /**
@@ -33,6 +33,8 @@ export class PlannerDB extends Dexie {
   meta!: Table<{ key: string; value: unknown }, string>;
   /** local changes waiting to go up to the cloud (Neon) */
   outbox!: Table<{ key: string; t: string; id: string; at: number }, string>;
+  /** stickers + sticky notes placed on any page */
+  pageDecor!: Table<PageDecor, string>;
 
   constructor() {
     super('planner-2027');
@@ -60,6 +62,8 @@ export class PlannerDB extends Dexie {
     });
     // v2: cloud sync outbox
     this.version(2).stores({ outbox: 'key, at' });
+    // v3: stickers and sticky notes on any page
+    this.version(3).stores({ pageDecor: 'page' });
   }
 }
 
