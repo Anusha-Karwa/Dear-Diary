@@ -19,7 +19,7 @@ export function Today() {
   return (
     <PageTransition>
       <PageHeader title="Today" subtitle={`${format(now, 'EEEE, d MMMM')} ☀️`} />
-      <div className="grid gap-5 lg:h-[calc(100dvh-8.5rem)] lg:grid-rows-[minmax(0,1fr)_auto]">
+      <div className="grid gap-5 lg:h-[calc(100dvh-9rem)] lg:grid-rows-[minmax(0,1fr)_auto]">
         <div className="grid min-h-0 gap-5 md:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
           <div className="flex min-h-0 flex-col gap-5">
             <TopPriorities index={0} className="shrink-0" />
